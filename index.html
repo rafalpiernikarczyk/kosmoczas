@@ -1,0 +1,3214 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<style>html, body { background-color: #05070d !important; color-scheme: dark; }</style>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Kosmiczny Wehikuł Czasu – interaktywna oś odległości obiektów głębokiego kosmosu, symulacja widoczności (Radar i Planetarium 3D) oraz kontekst historii Ziemi. Fotografie: Rafał Piernikarczyk (astrobirds).">
+<title>Kosmoczas - Kosmiczny Wehikuł Czasu</title>
+<style>
+  :root {
+    --bg-deep: #05070d;
+    --bg-card: rgba(13, 18, 33, 0.9);
+    --bg-elevated: rgba(20, 29, 52, 0.92);
+    --border-subtle: rgba(120, 155, 255, 0.24);
+    --border-strong: rgba(120, 155, 255, 0.45);
+    --accent: #6ea8fe;
+    --gold: #f5c26b;
+    --teal: #64dfdf;
+    --text-main: #eef2ff;
+    --text-muted: #9aa7c7;
+    --focus-ring: 0 0 0 3px rgba(110, 168, 254, 0.45);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  :focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg-deep);
+    color: var(--text-main);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #starfield {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 1640px;
+    margin: 0 auto;
+    padding: 18px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 16px;
+    padding: 14px 18px;
+    border-radius: 18px;
+    background: linear-gradient(180deg, rgba(16, 24, 46, 0.72), rgba(9, 13, 25, 0.42));
+    border: 1px solid rgba(120, 155, 255, 0.16);
+    backdrop-filter: blur(8px);
+  }
+
+  header h1 {
+    font-size: clamp(1.5rem, 2.7vw, 2.25rem);
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  header h1 .title-text {
+    background: linear-gradient(90deg, #ffffff, #a8cbff, #f5c26b);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    padding-left: 0.22em;
+  }
+
+  header h1 .star-decor {
+    -webkit-text-fill-color: initial;
+    color: var(--gold);
+    font-size: 0.65em;
+    letter-spacing: 0;
+    text-shadow: 0 0 12px rgba(245, 194, 107, 0.75);
+    animation: starTwinkle 3.2s infinite ease-in-out alternate;
+  }
+
+  header h1 .star-decor.small {
+    color: var(--accent);
+    font-size: 0.45em;
+    text-shadow: 0 0 10px rgba(110, 168, 254, 0.8);
+    animation-delay: 1.4s;
+  }
+
+  @keyframes starTwinkle {
+    0% { opacity: 0.45; transform: scale(0.88); }
+    100% { opacity: 1; transform: scale(1.12); }
+  }
+
+  header p.header-lead-combined {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    max-width: 860px;
+    margin: 0 auto;
+    line-height: 1.58;
+    text-wrap: pretty;
+  }
+
+  header p.header-lead-combined strong {
+    color: var(--text-main);
+    font-weight: 600;
+  }
+
+  .header-intro-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    max-width: 100%;
+    margin: 12px auto 0;
+    text-align: left;
+  }
+
+  .header-intro-box {
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(120, 155, 255, 0.2);
+    border-radius: 12px;
+    padding: 11px 13px;
+    font-size: 0.85rem;
+    line-height: 1.48;
+    color: var(--text-muted);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+
+  .header-intro-box:hover {
+    background: rgba(255, 255, 255, 0.055);
+    border-color: rgba(120, 155, 255, 0.38);
+  }
+
+  .header-intro-box .box-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--accent);
+  }
+
+  .header-intro-box:nth-child(2) .box-label { color: var(--gold); }
+  .header-intro-box:nth-child(3) .box-label { color: var(--teal); }
+  .header-intro-box:nth-child(4) .box-label { color: #ff9e9e; }
+
+  @media (max-width: 1080px) {
+    .header-intro-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 600px) {
+    .header-intro-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+
+  .sky-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .header-brief-card {
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 12px;
+    padding: 11px 15px;
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+
+  .header-brief-card strong {
+    display: block;
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: 4px;
+  }
+
+  .header-brief-card.conditions strong { color: var(--gold); }
+  .header-brief-card.sky-pos strong { color: var(--teal); }
+
+  @media (max-width: 780px) {
+    .sky-info-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .timeline-wrapper {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    padding: 13px 18px 14px;
+    margin-bottom: 12px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.55);
+  }
+
+  .timeline-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 11px;
+    font-size: 0.96rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .timeline-badge {
+    background: none;
+    border: none;
+    color: var(--accent);
+    padding: 0;
+    border-radius: 0;
+    font-weight: 700;
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .timeline-nav-shell {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .timeline-arrow-btn {
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgba(20, 28, 50, 0.94);
+    border: 1px solid rgba(110, 168, 254, 0.38);
+    color: #fff;
+    font-size: 1.15rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+    transition: all 0.2s ease;
+    z-index: 10;
+  }
+
+  .timeline-arrow-btn:hover:not(:disabled) {
+    background: var(--accent);
+    color: #05070d;
+    border-color: var(--accent);
+    transform: scale(1.08);
+  }
+
+  .timeline-arrow-btn:disabled {
+    opacity: 0.22;
+    cursor: default;
+  }
+
+  .timeline-viewport {
+    position: relative;
+    flex: 1;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    scroll-behavior: smooth;
+  }
+
+  .timeline-viewport::-webkit-scrollbar {
+    display: none;
+  }
+
+  .timeline-track-area {
+    position: relative;
+    height: 148px;
+    min-width: 1540px;
+    margin: 4px 48px 0;
+  }
+
+  .timeline-line {
+    position: absolute;
+    top: 16px;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #4ea8de, #64dfdf, #f5c26b, #ff7b7b);
+    border-radius: 3px;
+    opacity: 0.72;
+    z-index: 1;
+  }
+
+  .timeline-node {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: var(--text-muted);
+    transition: transform 0.2s ease, color 0.2s ease, opacity 0.25s ease;
+    padding: 0 4px 6px;
+    z-index: 2;
+  }
+
+  .timeline-node:hover {
+    color: #fff;
+    transform: translateX(-50%) scale(1.05);
+    z-index: 8;
+  }
+
+  .timeline-node.active {
+    z-index: 7;
+  }
+
+  .timeline-node .dot-wrap {
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .timeline-node .dot {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: #10172a;
+    border: 3px solid var(--accent);
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.9);
+    transition: all 0.25s ease;
+  }
+
+  .timeline-node.active .dot {
+    width: 21px;
+    height: 21px;
+    background: var(--gold);
+    border-color: #fff;
+    box-shadow: 0 0 18px var(--gold);
+  }
+
+  .timeline-node .stem {
+    width: 1px;
+    height: 6px;
+    background: rgba(154, 167, 199, 0.35);
+    margin-bottom: 4px;
+    transition: height 0.2s ease, background 0.2s ease;
+  }
+
+  .timeline-node.tier-1 .stem {
+    height: 36px;
+    background: rgba(110, 168, 254, 0.58);
+  }
+
+  .timeline-node.tier-2 .stem {
+    height: 68px;
+    background: rgba(100, 223, 223, 0.58);
+  }
+
+  .timeline-node.active .stem {
+    background: rgba(245, 194, 107, 0.85);
+  }
+
+  .timeline-node .label-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: rgba(10, 14, 26, 0.86);
+    padding: 2px 7px;
+    border-radius: 6px;
+    border: 1px solid rgba(120, 155, 255, 0.14);
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+
+  .timeline-node.active .label-box {
+    background: rgba(20, 27, 48, 0.98);
+    border-color: rgba(245, 194, 107, 0.55);
+  }
+
+  .timeline-node .node-label {
+    font-size: 0.76rem;
+    font-weight: 700;
+    white-space: nowrap;
+    line-height: 1.25;
+    margin-bottom: 1px;
+  }
+
+  .timeline-node.active .node-label {
+    color: var(--gold);
+  }
+
+  .timeline-node .node-dist {
+    font-size: 0.67rem;
+    opacity: 0.86;
+    white-space: nowrap;
+    line-height: 1.2;
+  }
+
+  .showcase {
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 20px;
+    overflow: hidden;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+  }
+
+  .image-stage {
+    position: relative;
+    background: #04060e;
+    width: 100%;
+    min-height: 540px;
+    max-height: 85vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .stage-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 68% 58% at 50% 50%, rgba(110, 168, 254, 0.08) 0%, rgba(14, 21, 42, 0.32) 55%, rgba(3, 5, 11, 0.96) 100%),
+      repeating-radial-gradient(circle at 50% 50%, rgba(120, 155, 255, 0.045) 0 1px, transparent 1px 64px);
+  }
+
+  .image-stage::after {
+    content: "";
+    position: absolute;
+    inset: 14px;
+    border: 1px solid rgba(120, 155, 255, 0.14);
+    border-radius: 14px;
+    box-shadow: inset 0 0 70px rgba(2, 4, 10, 0.72);
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .stage-photo-stack {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
+    height: 83vh;
+    min-height: 520px;
+    max-height: 980px;
+  }
+
+  .image-stage img.main-photo {
+    position: relative;
+    z-index: 2;
+    width: auto;
+    max-width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: transparent;
+    display: block;
+    cursor: zoom-in;
+    filter: drop-shadow(0 16px 42px rgba(0, 0, 0, 0.88));
+    transition: opacity 0.45s ease;
+  }
+
+  .image-stage img.hover-photo {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    z-index: 3;
+    width: auto;
+    max-width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: transparent;
+    display: none;
+    opacity: 0;
+    pointer-events: none;
+    filter: drop-shadow(0 16px 42px rgba(0, 0, 0, 0.88));
+    transition: opacity 0.45s ease;
+  }
+
+  .stage-photo-stack.has-hover:hover img.hover-photo,
+  .stage-photo-stack.has-hover.hover-active img.hover-photo {
+    opacity: 1;
+  }
+
+  .hover-layer-badge {
+    position: absolute;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 4;
+    background: rgba(9, 13, 25, 0.88);
+    border: 1px solid rgba(245, 194, 107, 0.5);
+    color: var(--gold);
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    pointer-events: none;
+    backdrop-filter: blur(6px);
+    display: none;
+    white-space: nowrap;
+  }
+
+  .stage-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 18px;
+    background: rgba(9, 13, 25, 0.96);
+    border-bottom: 1px solid rgba(120, 155, 255, 0.18);
+    flex-wrap: wrap;
+  }
+
+  .stage-toolbar-center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .stage-nav-btn {
+    background: linear-gradient(135deg, rgba(18, 26, 48, 0.96), rgba(28, 40, 74, 0.92));
+    border: 1px solid rgba(130, 170, 255, 0.36);
+    color: #f4f7ff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .stage-nav-btn .nav-icon {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: rgba(110, 168, 254, 0.18);
+    border: 1px solid rgba(110, 168, 254, 0.38);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent);
+    transition: all 0.22s ease;
+    flex-shrink: 0;
+  }
+
+  .stage-nav-btn.next .nav-icon {
+    background: rgba(245, 194, 107, 0.16);
+    border-color: rgba(245, 194, 107, 0.38);
+    color: var(--gold);
+  }
+
+  .stage-nav-btn.prev:hover:not(:disabled) {
+    background: linear-gradient(135deg, rgba(24, 38, 72, 0.98), rgba(36, 58, 108, 0.95));
+    border-color: var(--accent);
+    color: #ffffff;
+    transform: translateX(-2px);
+  }
+
+  .stage-nav-btn.next:hover:not(:disabled) {
+    background: linear-gradient(135deg, rgba(34, 30, 56, 0.98), rgba(58, 46, 36, 0.95));
+    border-color: var(--gold);
+    color: #ffffff;
+    transform: translateX(2px);
+  }
+
+  .stage-nav-btn:disabled {
+    opacity: 0.25;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  .stage-direction-label {
+    font-size: 0.86rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(120, 155, 255, 0.22);
+    user-select: none;
+    white-space: nowrap;
+  }
+
+  .stage-direction-label.prev-label {
+    color: var(--accent);
+    border-color: rgba(110, 168, 254, 0.35);
+  }
+
+  .stage-direction-label.next-label {
+    color: var(--gold);
+    border-color: rgba(245, 194, 107, 0.35);
+  }
+
+  .stage-side-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 5;
+    backdrop-filter: blur(8px);
+  }
+
+  .stage-side-nav.icon-only {
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border-radius: 50%;
+    justify-content: center;
+  }
+
+  .stage-side-nav.icon-only .nav-icon {
+    width: 30px;
+    height: 30px;
+  }
+
+  .stage-side-nav.prev { left: 22px; }
+  .stage-side-nav.next { right: 22px; }
+
+  .stage-side-nav.prev:hover:not(:disabled) { transform: translateY(-50%) translateX(-2px); }
+  .stage-side-nav.next:hover:not(:disabled) { transform: translateY(-50%) translateX(2px); }
+
+  @media (max-width: 680px) {
+    .stage-side-nav { padding: 8px 11px; font-size: 0.76rem; }
+    .stage-side-nav.prev { left: 12px; }
+    .stage-side-nav.next { right: 12px; }
+  }
+
+  .stage-btn {
+    background: rgba(16, 22, 40, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #fff;
+    padding: 9px 15px;
+    border-radius: 10px;
+    font-size: 0.83rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+  }
+
+  .stage-btn:hover {
+    background: rgba(110, 168, 254, 0.26);
+    border-color: var(--accent);
+  }
+
+  .music-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: rgba(16, 22, 40, 0.92);
+    border: 1px solid rgba(100, 223, 223, 0.38);
+    color: var(--teal);
+    padding: 9px 15px;
+    border-radius: 10px;
+    font-size: 0.83rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .music-btn:hover {
+    background: rgba(100, 223, 223, 0.18);
+    border-color: var(--teal);
+  }
+
+  .music-btn.muted {
+    border-color: rgba(255, 255, 255, 0.22);
+    color: var(--text-muted);
+  }
+
+  .image-fallback {
+    position: relative;
+    z-index: 3;
+    padding: 48px 24px;
+    text-align: center;
+    color: var(--text-muted);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .image-fallback code {
+    background: rgba(255, 255, 255, 0.08);
+    padding: 4px 8px;
+    border-radius: 6px;
+    color: var(--gold);
+    font-size: 0.9rem;
+  }
+
+  .info-panel {
+    padding: 24px 30px 28px;
+    border-top: 1px solid rgba(255, 255, 255, 0.09);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .info-top-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 1.2fr 1.2fr;
+    gap: 20px;
+    align-items: stretch;
+  }
+
+  @media (max-width: 1060px) {
+    .info-top-grid {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .image-stage { min-height: 360px; }
+    .image-stage img.main-photo { height: 62vh; min-height: 340px; }
+    .info-panel { padding: 18px 18px 22px; }
+  }
+
+  @media (max-width: 680px) {
+    header h1 { letter-spacing: 0.14em; gap: 8px; }
+    header h1 .title-text { padding-left: 0.14em; }
+    .stage-toolbar { padding: 10px 12px; gap: 8px; }
+    .stage-nav-btn { padding: 8px 13px; font-size: 0.78rem; gap: 6px; }
+    .stage-nav-btn .nav-icon { width: 20px; height: 20px; }
+    .timeline-arrow-btn { width: 32px; height: 32px; font-size: 0.95rem; }
+  }
+
+  .info-title-block {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .catalog-tag {
+    display: inline-block;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .info-title-block h2 {
+    font-size: 1.55rem;
+    line-height: 1.25;
+    margin-bottom: 4px;
+  }
+
+  .info-title-block h2 .name-sub {
+    display: block;
+    font-size: 1.12rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .constellation {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    margin-bottom: 14px;
+  }
+
+  .metrics-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .metric-box {
+    flex: 1;
+    min-width: 140px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+
+  .metric-box.location-box {
+    flex-basis: 100%;
+    background: rgba(100, 223, 223, 0.06);
+    border-color: rgba(100, 223, 223, 0.24);
+  }
+
+  .metric-box .label {
+    font-size: 0.73rem;
+    color: var(--text-muted);
+    display: block;
+    margin-bottom: 3px;
+  }
+
+  .metric-box .value {
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  .metric-box.location-box .value {
+    color: var(--teal);
+  }
+
+  .story-card {
+    border-radius: 0 12px 12px 0;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+
+  .object-about {
+    background: rgba(110, 168, 254, 0.08);
+    border-left: 3px solid var(--accent);
+  }
+
+  .object-about h3 {
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  .earth-history {
+    background: linear-gradient(135deg, rgba(110, 168, 254, 0.08), rgba(245, 194, 107, 0.09));
+    border-left: 3px solid var(--gold);
+  }
+
+  .earth-history h3 {
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+
+  .story-card p {
+    font-size: 0.94rem;
+    line-height: 1.58;
+    color: var(--text-main);
+  }
+
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 4, 10, 0.96);
+    z-index: 999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    cursor: zoom-out;
+  }
+
+  .lightbox.open {
+    display: flex;
+  }
+
+  .lightbox img {
+    max-width: 98vw;
+    max-height: 96vh;
+    object-fit: contain;
+    border-radius: 8px;
+    box-shadow: 0 0 50px rgba(0, 0, 0, 0.9);
+    cursor: default;
+  }
+
+  .lightbox-close {
+    position: fixed;
+    top: 20px;
+    right: 24px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+
+  footer {
+    margin-top: 18px;
+    text-align: center;
+    font-size: 0.86rem;
+    color: var(--text-muted);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    line-height: 1.55;
+  }
+
+  footer .music-credit { color: var(--teal); font-size: 0.84rem; opacity: 0.92; }
+  footer .ai-credit { color: var(--text-muted); font-size: 0.78rem; opacity: 0.82; }
+  footer .copyright { color: var(--text-main); font-weight: 500; }
+
+  body.night-mode {
+    filter: sepia(100%) hue-rotate(-52deg) saturate(2.4) brightness(0.84);
+  }
+
+  .night-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(28, 12, 16, 0.92);
+    border: 1px solid rgba(255, 110, 110, 0.36);
+    color: #ff9e9e;
+    padding: 9px 15px;
+    border-radius: 10px;
+    font-size: 0.83rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .night-btn:hover,
+  .night-btn.active {
+    background: rgba(255, 70, 70, 0.26);
+    border-color: #ff6b6b;
+    color: #fff;
+  }
+
+  .season-filter-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .season-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .season-pill {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(120, 155, 255, 0.24);
+    color: var(--text-muted);
+    padding: 7px 16px;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+
+  .season-pill:hover {
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .season-pill.active {
+    background: rgba(245, 194, 107, 0.18);
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .timeline-node.dimmed {
+    opacity: 0.22;
+    filter: grayscale(0.6);
+  }
+
+
+  .scale-comparator-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(120, 155, 255, 0.16);
+  }
+
+  .scale-preset-pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .scale-preset-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-right: 2px;
+  }
+
+  .scale-pill {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(100, 223, 223, 0.25);
+    color: var(--text-muted);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+
+  .scale-pill:hover {
+    color: #fff;
+    border-color: var(--teal);
+  }
+
+  .scale-pill.active {
+    background: rgba(100, 223, 223, 0.18);
+    border-color: var(--teal);
+    color: var(--teal);
+  }
+
+  .scale-readout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    font-size: 0.84rem;
+    color: var(--text-main);
+  }
+
+  .scale-chip {
+    background: rgba(10, 14, 26, 0.72);
+    border: 1px solid rgba(120, 155, 255, 0.2);
+    border-radius: 10px;
+    padding: 6px 11px;
+    line-height: 1.3;
+  }
+
+  .scale-chip .k {
+    color: var(--text-muted);
+    font-size: 0.73rem;
+    margin-right: 5px;
+  }
+
+  .scale-chip strong {
+    color: var(--gold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .scale-chip.earth-chip strong {
+    color: var(--teal);
+  }
+
+  .scale-chip.obj-chip strong {
+    color: #fff;
+  }
+
+  .timeline-node.best-season .dot {
+    box-shadow: 0 0 0 4px rgba(100, 223, 223, 0.24), 0 0 12px var(--teal);
+  }
+
+  .sky-view-switch {
+    display: inline-flex;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(120, 155, 255, 0.25);
+    border-radius: 999px;
+    padding: 5px;
+  }
+
+  .sky-view-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    padding: 8px 18px;
+    border-radius: 999px;
+    font-size: 0.89rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+
+  .sky-view-btn.active {
+    background: rgba(100, 223, 223, 0.22);
+    color: var(--teal);
+  }
+
+  .sky-view-btn[data-skyview="stellarium"].active {
+    background: rgba(245, 194, 107, 0.22);
+    color: var(--gold);
+  }
+
+  .stellarium-canvas-wrap {
+    position: relative;
+    width: 100%;
+    height: 390px;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid rgba(110, 168, 254, 0.35);
+    background: radial-gradient(ellipse at 50% 100%, #101b38 0%, #050814 68%, #020308 100%);
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+  }
+
+  .stellarium-canvas-wrap:active { cursor: grabbing; }
+
+  #stellariumCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .stellarium-overlay-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+    font-size: 0.76rem;
+    color: var(--text-muted);
+  }
+
+  .stellarium-toggles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .stellarium-chip {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(120, 155, 255, 0.24);
+    color: var(--text-muted);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.73rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .stellarium-chip.active {
+    background: rgba(110, 168, 254, 0.2);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .sky-guide-panel {
+    display: grid;
+    grid-template-columns: minmax(420px, 520px) 1fr;
+    gap: 28px;
+    align-items: start;
+    background: rgba(8, 13, 27, 0.8);
+    border: 1px solid rgba(100, 223, 223, 0.25);
+    border-radius: 16px;
+    padding: 22px 24px;
+  }
+
+  @media (max-width: 1020px) {
+    .sky-guide-panel {
+      grid-template-columns: 1fr;
+      justify-items: center;
+    }
+    .sky-radar-box { width: 100%; }
+    .sky-radar-svg {
+      width: min(440px, 92vw);
+      height: auto;
+      aspect-ratio: 336 / 256;
+    }
+  }
+
+  .sky-radar-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .sky-radar-svg {
+    width: min(460px, 100%);
+    height: auto;
+    aspect-ratio: 336 / 256;
+    overflow: visible;
+    margin: 0 auto;
+    display: block;
+  }
+
+  .sky-guide-details {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .sky-guide-header h3 {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--gold);
+  }
+
+  .sky-region-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 9px 12px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(120, 155, 255, 0.18);
+    border-radius: 12px;
+  }
+
+  .sky-region-label {
+    font-size: 0.86rem;
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+
+  .sky-region-select {
+    background: rgba(14, 22, 42, 0.96);
+    border: 1px solid rgba(120, 155, 255, 0.36);
+    color: var(--text-main);
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+    min-width: 185px;
+  }
+
+  .sky-region-select option {
+    background: #0c1324;
+    color: #eef2ff;
+  }
+
+  .sky-geo-btn {
+    background: rgba(100, 223, 223, 0.12);
+    border: 1px solid rgba(100, 223, 223, 0.44);
+    color: var(--teal);
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .sky-geo-btn:hover {
+    background: rgba(100, 223, 223, 0.22);
+    color: #fff;
+  }
+
+  .sky-geo-btn.active {
+    background: rgba(245, 194, 107, 0.18);
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .sky-geo-btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+
+  .sky-geo-status {
+    font-size: 0.79rem;
+    color: #ff9e9e;
+    margin-left: 4px;
+  }
+
+  .sky-tips-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px;
+  }
+
+  .twilight-date-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: linear-gradient(90deg, rgba(245, 194, 107, 0.15), rgba(100, 223, 223, 0.12));
+    border: 1px solid rgba(245, 194, 107, 0.45);
+  }
+
+  .twilight-date-banner .label {
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    font-weight: 700;
+    margin-bottom: 3px;
+  }
+
+  .twilight-date-banner .date-val {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  .twilight-date-banner .city-tag {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--teal);
+    background: rgba(100, 223, 223, 0.14);
+    border: 1px solid rgba(100, 223, 223, 0.35);
+    padding: 4px 11px;
+    border-radius: 999px;
+  }
+
+  .sky-tip-card {
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 10px;
+    padding: 11px 13px;
+  }
+
+  .sky-tip-card .k {
+    display: block;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+
+  .sky-tip-card .v {
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: #fff;
+    line-height: 1.46;
+  }
+
+  .obs-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-top: 2px;
+    font-size: 0.95rem;
+    line-height: 1.42;
+    color: var(--text-main);
+  }
+
+  .obs-line {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .obs-line .lbl { color: var(--text-muted); font-weight: 500; }
+  .obs-line strong { color: #ffffff; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .obs-lines.below .obs-line:last-child strong { color: #ff9e9e; }
+
+  @keyframes radarPulse {
+    0%, 100% { r: 7; opacity: 0.95; }
+    50% { r: 13; opacity: 0.35; }
+  }
+
+  .radar-pulse-ring {
+    animation: radarPulse 2.2s infinite ease-in-out;
+  }
+
+
+  #rotateOverlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    background: radial-gradient(ellipse at 50% 40%, #101b38 0%, #050814 70%, #020308 100%);
+    color: var(--text-main);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 32px 24px;
+    gap: 18px;
+  }
+
+  #rotateOverlay .rotate-icon {
+    font-size: 3.4rem;
+    line-height: 1;
+    color: var(--gold);
+    animation: rotatePhoneHint 2.4s ease-in-out infinite;
+    text-shadow: 0 0 22px rgba(245, 194, 107, 0.55);
+  }
+
+  @keyframes rotatePhoneHint {
+    0%, 20% { transform: rotate(0deg); }
+    45%, 70% { transform: rotate(-90deg); }
+    90%, 100% { transform: rotate(0deg); }
+  }
+
+  /* Blokada orientacji pionowej wyłączona, aby strona działała w pionie na telefonie */
+  /*
+  @media (orientation: portrait) and (max-width: 900px) and (pointer: coarse) {
+    #rotateOverlay { display: flex; }
+    body { overflow: hidden !important; height: 100vh; }
+    .container, #lightbox { display: none !important; }
+  }
+  */
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+</style>
+<link rel="icon" type="image/png" sizes="64x64" href="./favicon.png">
+<link rel="apple-touch-icon" href="./favicon.png">
+<link rel="manifest" href="./manifest.webmanifest?v=7">
+<meta name="theme-color" content="#05070d">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style id="early-dark-guard">
+  html, body, #rotateOverlay, .container, .showcase, .image-stage {
+    background-color: #05070d !important;
+    color-scheme: dark !important;
+  }
+</style>
+<style id="portrait-fix">
+  @media (max-width: 680px) {
+    /* 1. Przełącznik Radar / Kompas | Planetarium (3D) */
+    .sky-view-switch {
+      padding: 3px !important;
+      gap: 4px !important;
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+    .sky-view-btn {
+      padding: 7px 8px !important;
+      font-size: 0.78rem !important;
+      line-height: 1.2 !important;
+      white-space: normal !important;
+      min-width: 0 !important;
+    }
+
+    /* 2. Cała sekcja "Gdzie szukać na niebie" */
+    .sky-guide-panel {
+      grid-template-columns: 1fr !important;
+      padding: 14px 12px !important;
+      gap: 16px !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      overflow-x: hidden !important;
+    }
+    .sky-guide-details,
+    .sky-radar-box,
+    .sky-tips-grid,
+    .twilight-date-banner {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+    }
+
+    /* 3. Pasek "Moja lokalizacja" + "Wybierz miasto" */
+    .sky-region-bar {
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 8px !important;
+      padding: 10px !important;
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+    .sky-region-label {
+      font-size: 0.8rem !important;
+    }
+    .sky-geo-btn,
+    .sky-region-select {
+      width: 100% !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+      padding: 8px 12px !important;
+      font-size: 0.82rem !important;
+      box-sizing: border-box !important;
+    }
+    .sky-region-bar > span {
+      text-align: center !important;
+    }
+
+    /* 4. Suwak godziny pod radarem */
+    .sky-radar-box label {
+      width: 100% !important;
+      max-width: 100% !important;
+      justify-content: space-between !important;
+      padding: 6px 10px !important;
+    }
+    #radarHourSlider {
+      width: 55% !important;
+      min-width: 0 !important;
+    }
+
+    /* 5. Karty z obserwacją i zmierzchem */
+    .sky-tips-grid {
+      grid-template-columns: 1fr !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div id="rotateOverlay" role="alert" aria-live="polite">
+  <div class="rotate-icon" aria-hidden="true">📱</div>
+  <h2>Obróć telefon do poziomu</h2>
+  <p>„Kosmiczny Wehikuł Czasu” jest zaprojektowany do przeglądania w orientacji poziomej, aby oś odległości, zdjęcia i planetarium były w pełni czytelne.</p>
+</div>
+
+<canvas id="starfield" aria-hidden="true"></canvas>
+
+<div class="container">
+  <header>
+    <h1>
+      <span class="star-decor small" aria-hidden="true">✧</span>
+      <span class="star-decor" aria-hidden="true">✦</span>
+      <span class="title-text">Kosmiczny Wehikuł Czasu</span>
+      <span class="star-decor" aria-hidden="true">✦</span>
+      <span class="star-decor small" aria-hidden="true">✧</span>
+    </h1>
+    <div class="header-intro-grid" role="list" aria-label="Jak korzystać ze strony">
+      <div class="header-intro-box" role="listitem">
+        <span class="box-label">Zapis przeszłości</span>
+        <span>Każde zdjęcie to wehikuł czasu. Światło potrzebuje lat, by dotrzeć do nas, więc oglądasz mgławice, gromady i galaktyki w stanie sprzed setek, tysięcy, a nawet dziesiątków milionów lat.</span>
+      </div>
+      <div class="header-intro-box" role="listitem">
+        <span class="box-label">Oś i historia</span>
+        <span>Wybierz obiekt na kosmicznej osi odległości,<br>zobacz, jaką odległość dzieli go od Ziemi<br>względem pomniejszonego Słońca, obejrzyj kadr<br>i sprawdź, co działo się wtedy na Ziemi.</span>
+      </div>
+      <div class="header-intro-box" role="listitem">
+        <span class="box-label">Symulacja nieba</span>
+        <span>Poniżej każdego kadru uruchomisz symulację widoczności (Radar / Kompas i Planetarium 3D) dla swojej lokalizacji i sprawdzisz, gdzie szukać obiektu na niebie.</span>
+      </div>
+      <div class="header-intro-box" role="listitem">
+        <span class="box-label">Tryb oglądania</span>
+        <span>Dla wygody możesz włączyć tryb nocny, muzykę oraz powiększyć zdjęcie na pełny ekran.</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="timeline-wrapper" aria-label="Kosmiczna oś odległości">
+    <div class="timeline-header">
+      <span>Bliskie sąsiedztwo (Droga Mleczna)</span>
+      <span>Odległe galaktyki</span>
+    </div>
+    <div class="season-filter-bar">
+      <div class="season-pills" role="group" aria-label="Filtr pory roku">
+        <button class="season-pill active" type="button" data-season="all">Wszystkie pory roku</button>
+        <button class="season-pill" type="button" data-season="spring">Wiosna</button>
+        <button class="season-pill" type="button" data-season="summer">Lato</button>
+        <button class="season-pill" type="button" data-season="autumn">Jesień</button>
+        <button class="season-pill" type="button" data-season="winter">Zima</button>
+      </div>
+      <span id="seasonFilterStatus" style="font-size:0.8rem; color:var(--text-muted);">Wyświetlono wszystkie obiekty – kropki z obwódką po wyborze sezonu to najlepsze cele</span>
+    </div>
+    <div class="timeline-nav-shell">
+      <button class="timeline-arrow-btn" id="tlScrollLeft" type="button" title="Przesuń oś w lewo" aria-label="Przesuń oś w lewo">&#8249;</button>
+      <div class="timeline-viewport" id="timelineViewport">
+        <div class="timeline-track-area" id="timelineTrack">
+          <div class="timeline-line"></div>
+        </div>
+      </div>
+      <button class="timeline-arrow-btn" id="tlScrollRight" type="button" title="Przesuń oś w prawo" aria-label="Przesuń oś w prawo">&#8250;</button>
+    </div>
+    <div class="scale-comparator-bar" id="scaleComparatorBar" role="region" aria-label="Skala odległości w pomniejszeniu">
+      <div class="scale-preset-pills" role="group" aria-label="Pomniejszenie Słońca">
+        <span class="scale-preset-label">Pomniejszenie Słońca:</span>
+        <button class="scale-pill active" type="button" data-sun-scale="sand">🏖️ Ziarnko piasku (0,5 mm)</button>
+        <button class="scale-pill" type="button" data-sun-scale="orange">🍊 Pomarańcza (8 cm)</button>
+        <button class="scale-pill" type="button" data-sun-scale="basketball">🏀 Piłka (24 cm)</button>
+      </div>
+      <div class="scale-readout" id="scaleReadout">
+        <span class="scale-chip earth-chip"><span class="k">Wielkość Ziemi:</span><strong id="scaleEarthSize">—</strong></span>
+        <span class="scale-chip earth-chip"><span class="k">Dystans do Słońca:</span><strong id="scaleAuDist">—</strong></span>
+        <span class="scale-chip obj-chip"><span class="k" id="scaleObjLabel">Dystans do obiektu:</span><strong id="scaleObjDist">—</strong></span>
+      </div>
+    </div>
+  </section>
+
+  <main class="showcase">
+    <div class="stage-toolbar" aria-label="Nawigacja i sterowanie">
+      <span class="stage-direction-label prev-label" id="prevLabel">Bliżej Ziemi</span>
+      <div class="stage-toolbar-center">
+        <button class="music-btn muted" id="musicToggleBtn" type="button" title="Włącz lub wyłącz muzykę (klawisz M)" aria-pressed="false">
+          <span id="musicIcon" aria-hidden="true">🔇</span>
+          <span id="musicLabel">Włącz muzykę</span>
+        </button>
+        <button class="stage-btn" id="fullscreenBtn" type="button">Pełny ekran</button>
+        <button class="night-btn" id="nightModeBtn" type="button" title="Czerwony filtr nocny (klawisz N)" aria-pressed="false">🔴 Tryb nocny</button>
+      </div>
+      <span class="stage-direction-label next-label" id="nextLabel">Głębiej w Kosmos</span>
+      <audio id="bgMusic" src="deepspace.mp3" loop preload="metadata" playsinline></audio>
+    </div>
+
+    <div class="image-stage">
+      <div class="stage-backdrop" id="stageBackdrop" aria-hidden="true"></div>
+      <button class="stage-nav-btn prev stage-side-nav icon-only" id="prevBtn" type="button" aria-label="Bliżej Ziemi" title="Bliżej Ziemi">
+        <span class="nav-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </span>
+      </button>
+      <div class="stage-photo-stack" id="stagePhotoStack">
+        <img class="main-photo" id="astroImage" src="" alt="Obiekt głębokiego kosmosu – fot. Rafał Piernikarczyk (astrobirds)" title="Kliknij, aby powiększyć na pełny ekran" decoding="async" fetchpriority="high">
+        <img class="hover-photo" id="astroImageHover" src="" alt="" aria-hidden="true" decoding="async">
+        <span class="hover-layer-badge" id="hoverLayerBadge">Najedź, aby zobaczyć H-alpha</span>
+      </div>
+      <button class="stage-nav-btn next stage-side-nav icon-only" id="nextBtn" type="button" aria-label="Głębiej w Kosmos" title="Głębiej w Kosmos">
+        <span class="nav-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </span>
+      </button>
+
+      <div class="image-fallback" id="imageFallback">
+        <p>Brak pliku obrazu: <code id="expectedFilename"></code></p>
+      </div>
+    </div>
+
+    <div class="info-panel">
+      <div class="info-top-grid">
+        <div class="info-title-block">
+          <div>
+            <span class="catalog-tag" id="objCatalog"></span>
+            <h2 id="objName"></h2>
+            <div class="constellation" id="objMeta"></div>
+          </div>
+
+          <div class="metrics-row">
+            <div class="metric-box location-box">
+              <span class="label">Położenie w kosmosie</span>
+              <span class="value" id="objLocation"></span>
+            </div>
+            <div class="metric-box">
+              <span class="label">Odległość od Ziemi</span>
+              <span class="value" id="objDistance"></span>
+            </div>
+            <div class="metric-box">
+              <span class="label">Moment emisji</span>
+              <span class="value" id="objEpoch"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="story-card object-about">
+          <h3>O obiekcie</h3>
+          <p id="objAbout"></p>
+        </div>
+
+        <div class="story-card earth-history">
+          <h3 id="historyCardHeading">Co działo się wtedy na Ziemi?</h3>
+          <p id="objHistory"></p>
+        </div>
+      </div>
+
+      <section class="sky-guide-panel" aria-label="Gdzie szukać obiektu na niebie">
+        <div class="sky-radar-box" id="skyRadarBox">
+          <div style="display:flex; flex-direction:column; align-items:stretch; gap:10px; width:100%;">
+            <h3 style="font-size:0.88rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--teal); margin:0; text-align:left;">Symulacja widoczności</h3>
+            <div class="sky-view-switch" role="group" aria-label="Tryb widoku nieba" style="width:100%; display:flex;">
+              <button class="sky-view-btn active" type="button" data-skyview="radar" style="flex:1; text-align:center;">Radar / Kompas</button>
+              <button class="sky-view-btn" type="button" data-skyview="stellarium" style="flex:1; text-align:center;">Planetarium (3D)</button>
+            </div>
+          </div>
+          <div id="radarViewContainer" style="position:relative; width:100%; display:flex; justify-content:center;">
+            <div id="radarEmptyOverlay" style="position:absolute; inset:0; z-index:5; display:flex; align-items:center; justify-content:center; text-align:center; padding:24px; background:rgba(5,8,18,0.92); border-radius:16px; border:1px dashed rgba(110,168,254,0.35);">
+              <div style="max-width:260px; color:var(--text-muted); font-size:0.9rem; line-height:1.5;">
+                <div style="font-size:1.5rem; margin-bottom:6px;">📍</div>
+                <strong style="display:block; color:var(--text-main); margin-bottom:4px;">Brak wybranej lokalizacji</strong>
+                Kliknij „📍 Moja lokalizacja” lub wybierz miasto, aby zobaczyć Radar / Kompas.
+              </div>
+            </div>
+            <svg class="sky-radar-svg" id="skyRadarSvg" viewBox="-48 -8 336 256" role="img" aria-label="Radar położenia obiektu na niebie">
+              <defs>
+                <radialGradient id="radarBgGrad" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#1b3058" stop-opacity="0.72"/>
+                  <stop offset="65%" stop-color="#0b1326" stop-opacity="0.92"/>
+                  <stop offset="100%" stop-color="#050812" stop-opacity="0.98"/>
+                </radialGradient>
+              </defs>
+              <circle cx="120" cy="120" r="94" fill="url(#radarBgGrad)" stroke="rgba(110,168,254,0.45)" stroke-width="1.5"/>
+              <circle cx="120" cy="120" r="63" fill="none" stroke="rgba(154,167,199,0.22)" stroke-dasharray="3 3"/>
+              <circle cx="120" cy="120" r="32" fill="none" stroke="rgba(154,167,199,0.22)" stroke-dasharray="3 3"/>
+              <line x1="26" y1="120" x2="214" y2="120" stroke="rgba(154,167,199,0.18)"/>
+              <line x1="120" y1="26" x2="120" y2="214" stroke="rgba(154,167,199,0.18)"/>
+              <text x="120" y="13" text-anchor="middle" fill="#64dfdf" font-size="15.5" font-weight="800">Północ</text>
+              <text x="120" y="236" text-anchor="middle" fill="#f5c26b" font-size="15.5" font-weight="800">Południe</text>
+              <text x="222" y="125" text-anchor="start" fill="#9aa7c7" font-size="14" font-weight="800">Wschód</text>
+              <text x="18" y="125" text-anchor="end" fill="#9aa7c7" font-size="14" font-weight="800">Zachód</text>
+              <text x="124" y="116" fill="rgba(154,167,199,0.55)" font-size="8">Z</text>
+              <circle id="radarPulse" class="radar-pulse-ring" cx="120" cy="70" r="10" fill="none" stroke="#f5c26b" stroke-width="1.8"/>
+              <circle id="radarDot" cx="120" cy="70" r="6.5" fill="#f5c26b" stroke="#ffffff" stroke-width="1.6"/>
+            </svg>
+          </div>
+          <div id="stellariumViewContainer" style="display:none; width:100%;">
+            <div class="stellarium-canvas-wrap" id="stellariumWrap">
+              <canvas id="stellariumCanvas"></canvas>
+              <div id="stellariumEmptyOverlay" style="position:absolute; inset:0; z-index:5; display:flex; align-items:center; justify-content:center; text-align:center; padding:24px; background:rgba(5,8,18,0.92);">
+                <div style="max-width:280px; color:var(--text-muted); font-size:0.92rem; line-height:1.5;">
+                  <div style="font-size:1.6rem; margin-bottom:6px;">🌌</div>
+                  <strong style="display:block; color:var(--text-main); margin-bottom:4px;">Brak wybranej lokalizacji</strong>
+                  Kliknij „📍 Moja lokalizacja” lub wybierz miasto, aby uruchomić Planetarium (3D).
+                </div>
+              </div>
+            </div>
+            <div class="stellarium-overlay-bar">
+              <div class="stellarium-toggles">
+                <button class="stellarium-chip active" type="button" id="toggleGridChip">Siatka</button>
+                <button class="stellarium-chip active" type="button" id="toggleLabelsChip">Etykiety</button>
+                <button class="stellarium-chip" type="button" id="centerObjChip">Wycentruj cel</button>
+              </div>
+              <span id="stellariumFovLabel">FOV 130°</span>
+            </div>
+          </div>
+          <label style="display:flex; align-items:center; gap:10px; font-size:0.92rem; font-weight:600; color:var(--text-muted); margin-top:6px; padding:6px 12px; background:rgba(255,255,255,0.03); border:1px solid rgba(120,155,255,0.18); border-radius:999px;">
+            <span>Godzina: <strong id="radarHourLabel" style="color:var(--teal); font-size:0.98rem;">—</strong></span>
+            <input id="radarHourSlider" type="range" min="0" max="720" step="1" value="0" style="width:190px; height:22px; cursor:pointer; accent-color:var(--teal);">
+          </label>
+        </div>
+
+        <div class="sky-guide-details">
+          <div class="sky-guide-header">
+            <h3 id="skyGuideTitle">Gdzie szukać na niebie</h3>
+          </div>
+          <div class="sky-region-bar" role="group" aria-label="Wybór miasta w Polsce">
+            <label class="sky-region-label" for="citySelect">Wybierz lokalizację:</label>
+            <button class="sky-geo-btn" type="button" id="geoLocationBtn" title="Odczytaj współrzędne GPS z przeglądarki">📍 Moja lokalizacja</button>
+            <span style="font-size:0.86rem; color:var(--text-muted); font-weight:600;">lub</span>
+            <select id="citySelect" class="sky-region-select" aria-label="Lista miast w Polsce">
+              <option value="">— wybierz miasto —</option>
+              <option value="biala_podlaska">Biała Podlaska</option>
+              <option value="bialystok">Białystok</option>
+              <option value="bielsko_biala">Bielsko-Biała</option>
+              <option value="bydgoszcz">Bydgoszcz</option>
+              <option value="czestochowa">Częstochowa</option>
+              <option value="gdansk">Gdańsk</option>
+              <option value="jelenia_gora">Jelenia Góra</option>
+              <option value="kalisz">Kalisz</option>
+              <option value="katowice">Katowice</option>
+              <option value="klodzko">Kłodzko</option>
+              <option value="koszalin">Koszalin</option>
+              <option value="krakow">Kraków</option>
+              <option value="lublin">Lublin</option>
+              <option value="lodz">Łódź</option>
+              <option value="olsztyn">Olsztyn</option>
+              <option value="ostroleka">Ostrołęka</option>
+              <option value="pila">Piła</option>
+              <option value="poznan">Poznań</option>
+              <option value="radom">Radom</option>
+              <option value="rzeszow">Rzeszów</option>
+              <option value="suwalki">Suwałki</option>
+              <option value="szczecin">Szczecin</option>
+              <option value="ustrzyki_gorne">Ustrzyki Górne</option>
+              <option value="warszawa">Warszawa</option>
+              <option value="wroclaw">Wrocław</option>
+              <option value="zakopane">Zakopane</option>
+              <option value="zielona_gora">Zielona Góra</option>
+            </select>
+            <span class="sky-geo-status" id="geoStatus" role="status" aria-live="polite"></span>
+          </div>
+          <div class="header-brief-card sky-pos" id="skySeasonNoteCard">
+            <strong id="skySeasonNoteTitle">Najlepsza pora na obserwacje obiektu</strong>
+            <span id="skySeasonNote"></span>
+          </div>
+          <div class="sky-tips-grid">
+            <div class="sky-tip-card" id="obsTipCard">
+              <span class="k">Dzisiejsza obserwacja</span>
+              <div class="obs-lines" id="skyPosText">
+                <div class="obs-line"><span class="lbl">godzina:</span><strong id="obsTimeVal">—</strong></div>
+                <div class="obs-line"><span class="lbl">kierunek:</span><strong id="obsDirVal">—</strong></div>
+                <div class="obs-line"><span class="lbl">wysokość:</span><strong id="obsAltVal">—</strong></div>
+              </div>
+            </div>
+            <div class="sky-tip-card">
+              <span class="k">Jak zacząć</span>
+              <span class="v" id="skyHopText"></span>
+            </div>
+            <div class="sky-tip-card">
+              <span class="k">Wskazówka obserwacyjna</span>
+              <span class="v" id="skyGearText"></span>
+            </div>
+          </div>
+          <div class="sky-tips-grid">
+            <div class="sky-tip-card" style="background: rgba(110, 168, 254, 0.06); border-color: rgba(110, 168, 254, 0.24);">
+              <span class="k">Zmierzch astronomiczny</span>
+              <span class="v" id="astroDuskText" style="color: var(--accent);">—</span>
+            </div>
+            <div class="sky-tip-card" style="background: rgba(245, 194, 107, 0.06); border-color: rgba(245, 194, 107, 0.24);">
+              <span class="k">Świt astronomiczny</span>
+              <span class="v" id="astroDawnText" style="color: var(--gold);">—</span>
+            </div>
+            <div class="sky-tip-card" style="background: rgba(100, 223, 223, 0.06); border-color: rgba(100, 223, 223, 0.24);">
+              <span class="k">Okno ciemnego nieba</span>
+              <span class="v" id="astroWindowText" style="color: var(--teal);">—</span>
+            </div>
+          </div>
+          <div class="twilight-date-banner" id="astroTwilightDateBanner">
+            <div>
+              <div class="label">Zmierzch i świt astronomiczny</div>
+              <div class="date-val" id="astroTwilightDateMeta">—</div>
+            </div>
+            <span class="city-tag" id="astroTwilightCityTag">Wybierz miasto lub GPS</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="sky-info-grid" aria-label="Radar / Kompas oraz Planetarium 3D">
+        <div class="header-brief-card sky-pos">
+          <strong>Radar / Kompas</strong>
+          Radar / Kompas pokazuje aktualny kierunek (Północ, Południe, Wschód, Zachód) obiektu o wybranej godzinie.
+        </div>
+        <div class="header-brief-card conditions">
+          <strong>Planetarium (3D)</strong>
+          Interaktywna kopuła nieba z przeliczeniem azymutu, wysokości nad horyzontem oraz godziny dla wybranej lokalizacji. Możesz przeciągać widok myszką lub dotykiem i przybliżać kółkiem.
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="music-credit">Muzyka: Deep Space &middot; Audionautix</div>
+    <div class="copyright">Wszystkie fotografie autorstwa: &copy; Rafał Piernikarczyk (astrobirds)</div>
+    <div class="contact-credit">Uwagi do strony | Kontakt: <a href="https://m.me/rafalpiernikarczyk" target="_blank" rel="noopener noreferrer" style="color:var(--accent); text-decoration:none; border-bottom:1px solid rgba(110,168,254,0.4);">https://m.me/rafalpiernikarczyk</a></div>
+    <div class="ai-credit">Kod i interaktywna oprawa strony powstały we współpracy z AI.</div>
+    <div class="edition-credit" style="color:var(--text-muted); font-size:0.78rem; opacity:0.85;">Wydanie: styczeń 2027</div>
+  </footer>
+</div>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Powiększenie zdjęcia">
+  <button class="lightbox-close" id="lightboxClose" type="button">Zamknij (ESC)</button>
+  <img id="lightboxImg" src="" alt="Powiększenie obiektu – fot. Rafał Piernikarczyk (astrobirds)" decoding="async">
+</div>
+
+<script>
+  const objects = [
+    {
+      id: "m45", ra: 3.78, dec: 24.12, shortLabel: "M45", catalog: "Messier 45 (M45)",
+      name: "Plejady (Siedem Sióstr)", type: "Gromada otwarta", constellation: "Gwiazdozbiór Byka",
+      location: "Nasza Galaktyka (Droga Mleczna) • Ramię Oriona (Lokalne)",
+      distanceLy: 444, distanceLabel: "444 lata świetlne", epochLabel: "ok. 1582 r. n.e.", file: "m45.jpg",
+      about: "Najbardziej znana gromada otwarta na niebie, złożona z ponad tysiąca młodych, gorących błękitnych gwiazd otoczonych subtelną mgławicą refleksyjną z pyłu międzygwiazdowego, rozpraszającą ich światło.",
+      history: "Obraz widoczny na zdjęciu pochodzi z okolic 1582 roku – z czasów panowania Stefana Batorego, gdy w Europie wprowadzano kalendarz gregoriański, a Galileusz był jeszcze nastolatkiem.",
+      bestSeason: "winter", bestMonths: "XI–II", instrument: "Gołym okiem / Lornetka",
+      starHop: "Wzdłuż pasa Oriona w lewo w górę, aż trafisz na gęstą, błękitną „łyżeczkę”.",
+      skyGear: "W lornetce 10×50 widać dziesiątki gwiazd, a w długiej ekspozycji mgiełkę pyłu."
+    },
+    {
+      id: "m44", ra: 8.67, dec: 19.98, shortLabel: "M44", catalog: "Messier 44 (M44 / NGC 2632)",
+      name: "Gromada Żłóbek (Ul)", type: "Gromada otwarta", constellation: "Gwiazdozbiór Raka",
+      location: "Nasza Galaktyka (Droga Mleczna) • Ramię Oriona (Lokalne)",
+      distanceLy: 577, distanceLabel: "577 lat świetlnych", epochLabel: "ok. 1449 r. n.e.", file: "m44.jpg",
+      about: "Jedna z najbliższych i najjaśniejszych gromad otwartych widocznych z Ziemi, licząca około tysiąca gwiazd w wieku blisko 600 milionów lat. W starożytności była znana jako mglista plamka w centrum gwiazdozbioru Raka.",
+      history: "Fotony opuściły gromadę około 1449 roku – w późnym średniowieczu, za panowania Kazimierza IV Jagiellończyka, na kilka lat przed wynalezieniem druku przez Jana Gutenberga.",
+      bestSeason: "spring", bestMonths: "II–V", instrument: "Gołym okiem / Lornetka",
+      starHop: "Pomiędzy przednimi łapami Lwa a gwiazdami Bliźniąt (Asellus Borealis i Australis).",
+      skyGear: "Świetny cel na ciemne, wiosenne noce bez Księżyca."
+    },
+    {
+      id: "ngc1499", ra: 4.05, dec: 36.42, shortLabel: "NGC 1499", catalog: "NGC 1499",
+      name: "Mgławica Kalifornia", type: "Mgławica emisyjna", constellation: "Gwiazdozbiór Perseusza",
+      location: "Nasza Galaktyka (Droga Mleczna) • Ramię Oriona (Lokalne)",
+      distanceLy: 1000, distanceLabel: "1 000 lat świetlnych", epochLabel: "ok. 1026 r. n.e.", file: "ngc1499.jpg",
+      about: "Rozciągający się na blisko 100 lat świetlnych obłok świecącego wodoru, przypominający kształtem wybrzeże Kalifornii. Gaz pobudza do świecenia pobliska, niezwykle gorąca gwiazda uciekająca Xi Persei (Menkib).",
+      history: "Fotony wyruszyły w drogę około 1026 roku – tuż po koronacji Bolesława Chrobrego i Mieszka II, w czasach pierwszych Piastów i rozkwitu państwa polskiego.",
+      bestSeason: "winter", bestMonths: "XI–II", instrument: "Astrofotografia",
+      starHop: "Tuż obok jasnej gwiazdy Menkib (ξ Persei) na północnym skraju Byka.",
+      skyGear: "Wizualnie bardzo ulotna – najlepiej wychodzi na zdjęciach z filtrem H-α.",
+      omitEyeAdapt: false
+    },
+    {
+      id: "ic405", ra: 5.27, dec: 34.43, shortLabel: "IC 405", catalog: "IC 405 (Caldwell 31)",
+      name: "Mgławica Płonąca Gwiazda", type: "Mgławica emisyjno-refleksyjna", constellation: "Gwiazdozbiór Woźnicy",
+      location: "Nasza Galaktyka (Droga Mleczna) • Ramię Oriona (Lokalne)",
+      distanceLy: 1500, distanceLabel: "1 500 lat świetlnych", epochLabel: "ok. 526 r. n.e.", file: "ic405.jpg",
+      about: "Niezwykła mgławica otaczająca uciekającą, błękitną gwiazdę AE Aurigae, która pędzi przez obłok gazu i pyłu z prędkością ponad 100 km/s. Łączy czerwoną emisję zjonizowanego wodoru z błękitnym blaskiem odbijanym przez pył.",
+      history: "Fotony wyruszyły około 526 roku n.e. – w epoce wielkiej wędrówki ludów, na początku wczesnego średniowiecza w Europie i za panowania cesarza Justyniana I w Bizancjum.",
+      bestSeason: "winter", bestMonths: "XII–II", instrument: "Teleskop / Astrofotografia",
+      starHop: "W okolicach gwiazdy AE Aurigae w Woźnicy, niedaleko Kapelli.",
+      skyGear: "Łączy czerwień wodoru z błękitem pyłu; w wizualu wymaga dużego lustra."
+    },
+    {
+      id: "ic1396", ra: 21.65, dec: 57.5, shortLabel: "IC 1396", catalog: "IC 1396 (Trumpler 37)",
+      name: "Mgławica Trąba Słonia (IC 1396)", type: "Mgławica emisyjna i gromada otwarta", constellation: "Gwiazdozbiór Cefeusza",
+      location: "Nasza Galaktyka (Droga Mleczna) • Ramię Oriona (Lokalne)",
+      distanceLy: 2400, distanceLabel: "2 400 lat świetlnych", epochLabel: "ok. 374 r. p.n.e.", file: "ic1396.jpg",
+      about: "Rozległy obszar zjonizowanego wodoru (H II) o średnicy ponad 100 lat świetlnych, rozświetlany przez młodą gromadę otwartą Trumpler 37 oraz gwiazdę HD 206267. Wewnątrz widać ciemne globule pyłowe – w tym słynną Trąbę Słonia (IC 1396A), w której rodzą się nowe gwiazdy.",
+      history: "Fotony opuściły tę mgławicę około 374 r. p.n.e. – w czasach klasycznej Grecji, gdy Platon założył Akademię w Atenach, a w Rzymie trwała odbudowa po najeździe Galów.",
+      bestSeason: "summer", bestMonths: "VII–X", instrument: "Lornetka / Astrofotografia",
+      starHop: "W Cefeuszu, między gwiazdą μ Cep a Trójkątem Letnim.",
+      skyGear: "Szukaj ciemnego „wcięcia” Trąby Słonia w rozległym polu gwiazd."
+    },
+    {
+      id: "ngc7000", ra: 20.98, dec: 44.33, shortLabel: "NGC 7000 / IC 5070", catalog: "NGC 7000 i IC 5070",
+      name: "Mgławica Ameryka Północna i Pelikan", type: "Kompleks mgławic emisyjnych", constellation: "Gwiazdozbiór Łabędzia",
+      location: "Nasza Galaktyka (Droga Mleczna) • Ramię Oriona (Lokalne)",
+      distanceLy: 2590, distanceLabel: "2 590 lat świetlnych", epochLabel: "ok. 564 r. p.n.e.", file: "ngc7000.jpg",
+      about: "Ogromny obłok świecącego wodoru w Łabędziu (ok. 100 lat świetlnych średnicy), podzielony przez ciemne pasmo pyłu na Mgławicę Ameryka Północna i Pelikan. Intensywne promieniowanie młodych gwiazd rzeźbi w nim jasne fronty jonizacyjne.",
+      history: "Fotony wyruszyły w drogę około 564 r. p.n.e. – w czasach, gdy w Grecji kształtowała się demokracja Solona, a w Azji rodził się buddyzm za życia Siddharthy Gautamy.",
+      bestSeason: "summer", bestMonths: "VI–X", instrument: "Lornetka / Astrofotografia",
+      starHop: "Tuż na wschód od Deneba w ogonie Łabędzia.",
+      skyGear: "W lornetce 7×35 lub 10×50 widać zarys „Zatoki Meksykańskiej”."
+    },
+    {
+      id: "m38", ra: 5.48, dec: 35.85, shortLabel: "M38", catalog: "Messier 38 i NGC 1907",
+      name: "Gromada Rozgwiazda", type: "Gromada otwarta", constellation: "Gwiazdozbiór Woźnicy",
+      location: "Nasza Galaktyka (Droga Mleczna) • Ramię Perseusza",
+      distanceLy: 3480, distanceLabel: "3 480 lat świetlnych", epochLabel: "ok. 1454 r. p.n.e.", file: "m38.jpg",
+      about: "Bogata gromada otwarta w Woźnicy (ok. 220 mln lat, ok. 25 lat świetlnych średnicy), której najjaśniejsze gwiazdy układają się w kształt krzyża lub rozgwiazdy. W tym samym kadrze często towarzyszy jej starsza i bardziej zwarta gromada NGC 1907.",
+      history: "Fotony opuściły gromadę około 1454 r. p.n.e. – w epoce brązu, gdy na Bliskim Wschodzie panowała XVIII dynastia w Egipcie, a w basenie Morza Egejskiego rozkwitała kultura mykeńska.",
+      bestSeason: "winter", bestMonths: "XII–III", instrument: "Lornetka / Teleskop",
+      starHop: "W środku pięciokąta Woźnicy, na zachód od M36.",
+      skyGear: "W jednym polu widzenia łatwo wyłapać sąsiednią gromadę NGC 1907."
+    },
+    {
+      id: "ic1805", ra: 2.55, dec: 61.45, shortLabel: "IC 1805", catalog: "IC 1805",
+      name: "Mgławica Serce", type: "Mgławica emisyjna", constellation: "Gwiazdozbiór Kasjopei",
+      location: "Nasza Galaktyka (Droga Mleczna) • Ramię Perseusza",
+      distanceLy: 7500, distanceLabel: "7 500 lat świetlnych", epochLabel: "ok. 5470 r. p.n.e.", file: "ic1805.jpg",
+      about: "Potężny obszar gwiazdotwórczy w Ramieniu Perseusza o rozpiętości ok. 200 lat świetlnych, z gromadą Melotte 15 w centrum. Wiatry młodych gwiazd wydmuchały tu charakterystyczne „komory” i włókna zjonizowanego wodoru.",
+      history: "Fotony opuściły mgławicę około 5470 r. p.n.e. – w epoce neolitu, gdy rolnictwo i osiadłe osady upowszechniały się na Bliskim Wschodzie oraz stopniowo docierały do Europy Środkowej.",
+      bestSeason: "autumn", bestMonths: "IX–I", instrument: "Astrofotografia",
+      starHop: "W Kasjopei, na przedłużeniu linii między ε Cas a δ Cas.",
+      skyGear: "Jedna z najbardziej fotogenicznych mgławic jesiennego nieba.",
+      omitEyeAdapt: true
+    },
+    {
+      id: "ic1848", ra: 2.86, dec: 60.4, shortLabel: "IC 1848", catalog: "IC 1848 (Westerhout 5)",
+      name: "Mgławica Dusza", type: "Mgławica emisyjna", constellation: "Gwiazdozbiór Kasjopei",
+      location: "Nasza Galaktyka (Droga Mleczna) • Ramię Perseusza",
+      distanceLy: 7500, distanceLabel: "7 500 lat świetlnych", epochLabel: "ok. 5470 r. p.n.e.", file: "ic1848.jpg",
+      about: "Rozległa mgławica emisyjna (Westerhout 5) sąsiadująca z IC 1805 w kompleksie Serce i Dusza. Zawiera gęste filary pyłowe i młode gromady gwiazdowe, które stopniowo rozpraszają macierzysty obłok gazu.",
+      history: "Fotony opuściły tę mgławicę około 5470 r. p.n.e. – w neolicie, w okresie wczesnych kultur ceramicznych i powolnego przejścia łowców-zbieraczy do gospodarki rolnej.",
+      bestSeason: "autumn", bestMonths: "IX–I", instrument: "Astrofotografia",
+      starHop: "Na wschód od Mgławicy Serce, w stronę pogranicza Perseusza.",
+      skyGear: "Najlepiej fotografować w szerokim kadrze razem z IC 1805.",
+      omitEyeAdapt: true
+    },
+    {
+      id: "ic1805_ic1848", ra: 2.7, dec: 60.9, shortLabel: "Serce i Dusza", catalog: "IC 1805 i IC 1848",
+      name: "Mgławice Serce i Dusza (Szeroki kadr)", type: "Kompleks mgławic emisyjnych", constellation: "Gwiazdozbiór Kasjopei",
+      location: "Nasza Galaktyka (Droga Mleczna) • Ramię Perseusza",
+      distanceLy: 7500, distanceLabel: "7 500 lat świetlnych", epochLabel: "ok. 5470 r. p.n.e.", file: "ic1805_ic1848.jpg",
+      about: "Szerokie spojrzenie na cały kompleks gwiazdotwórczy W3/W4/W5 w Ramieniu Perseusza (ponad 300 lat świetlnych łącznej skali). Łączy czerwone obłoki wodoru, ciemne pasma pyłu i młode gromady, w których trwa formowanie kolejnych pokoleń gwiazd.",
+      history: "Fotony z całego kompleksu wyruszyły około 5470 r. p.n.e. – w neolicie, gdy na świecie rozwijały się pierwsze trwałe wioski rolnicze, a poziom mórz po epoce lodowcowej był już zbliżony do współczesnego.",
+      bestSeason: "autumn", bestMonths: "IX–I", instrument: "Astrofotografia",
+      starHop: "Cały pas między Kasjopeą a Perseuszem.",
+      skyGear: "Idealny zestaw na statyw z napędem lub montaż paralaktyczny.",
+      omitEyeAdapt: true
+    },
+    {
+      id: "ngc869", ra: 2.34, dec: 57.14, shortLabel: "NGC 869/884", catalog: "NGC 869 i NGC 884 (h i χ Persei)",
+      name: "Podwójna Gromada w Perseuszu", type: "Para gromad otwartych", constellation: "Gwiazdozbiór Perseusza",
+      location: "Nasza Galaktyka (Droga Mleczna) • Ramię Perseusza",
+      distanceLy: 7500, distanceLabel: "7 500 lat świetlnych", epochLabel: "ok. 5470 r. p.n.e.", file: "ngc869_ngc884.jpg",
+      about: "Słynna para gromad otwartych (h i χ Persei, każda po kilkaset gwiazd w wieku ok. 13 mln lat), oddalona od siebie o kilkadziesiąt lat świetlnych. Wyróżnia się mnóstwem jasnych nadolbrzymów o kontrastowych barwach.",
+      history: "Światło obu gromad wyruszyło około 5470 r. p.n.e. – w neolicie, na długo przed powstaniem pisma i monumentalnej architektury, gdy pierwsze społeczności uczyły się magazynować zbiory.",
+      bestSeason: "autumn", bestMonths: "IX–II", instrument: "Gołym okiem / Lornetka",
+      starHop: "Dokładnie w połowie drogi między Kasjopeą a Perseuszem.",
+      skyGear: "Jeden z najpiękniejszych widoków w małej lornetce."
+    },
+    {
+      id: "ngc7635", ra: 23.35, dec: 61.2, shortLabel: "NGC 7635 / M52", catalog: "NGC 7635 i Messier 52",
+      name: "Mgławica Bańka i Gromada M52", type: "Mgławica emisyjna i gromada otwarta", constellation: "Gwiazdozbiór Kasjopei",
+      location: "Nasza Galaktyka (Droga Mleczna) • Ramię Perseusza",
+      distanceLy: 8500, distanceLabel: "8 500 lat świetlnych", epochLabel: "ok. 6470 r. p.n.e.", file: "ngc7635.jpg",
+      about: "Kulista powłoka gazu (ok. 10 lat świetlnych średnicy) wydmuchana przez silny wiatr gwiazdowy masywnej gwiazdy BD+60 2522. W szerokim kadrze towarzyszy jej bogata gromada otwarta M52.",
+      history: "Fotony opuściły Mgławicę Bańka około 6470 r. p.n.e. – na przełomie mezolitu i neolitu, w czasach wczesnych osad rolniczych w Anatolii i na Żyznej Ziemi.",
+      bestSeason: "autumn", bestMonths: "VIII–XII", instrument: "Teleskop / Astrofotografia",
+      starHop: "Tuż obok jasnej gromady otwartej M52 w Kasjopei.",
+      skyGear: "Najpierw znajdź M52, potem przesuń kadr o ułamek stopnia."
+    },
+    {
+      id: "ngc281", ra: 0.88, dec: 56.62, shortLabel: "NGC 281", catalog: "NGC 281 (IC 11)",
+      name: "Mgławica Pacman", type: "Mgławica emisyjna (obszar H II)", constellation: "Gwiazdozbiór Kasjopei",
+      location: "Nasza Galaktyka (Droga Mleczna) • Ramię Perseusza",
+      distanceLy: 9500, distanceLabel: "9 500 lat świetlnych", epochLabel: "ok. 7470 r. p.n.e.", file: "ngc281.jpg",
+      about: "Jasny obszar H II w Kasjopei (ok. 80 lat świetlnych średnicy) z gromadą IC 1590 w środku. Silne promieniowanie UV rzeźbi tu ciemne globule Boka, w których zapadają się nowe protogwiazdy.",
+      history: "Fotony wyruszyły około 7470 r. p.n.e. – w epoce mezolitu, gdy po ustąpieniu lądolodu w Europie dominowały wędrowne grupy łowiecko-zbierackie.",
+      bestSeason: "autumn", bestMonths: "IX–XII", instrument: "Teleskop / Astrofotografia",
+      starHop: "W północnej części Kasjopei, niedaleko Schedar.",
+      skyGear: "W małym teleskopie wygląda jak subtelna mgiełka."
+    },
+    {
+      id: "ngc1491", ra: 4.06, dec: 51.31, shortLabel: "NGC 1491", catalog: "NGC 1491 (Sh2-206)",
+      name: "Mgławica Skamieniały Ślad Stopy (NGC 1491)", type: "Mgławica emisyjna", constellation: "Gwiazdozbiór Perseusza",
+      location: "Nasza Galaktyka (Droga Mleczna) • Ramię Perseusza",
+      distanceLy: 10700, distanceLabel: "10 700 lat świetlnych", epochLabel: "ok. 8670 r. p.n.e.", file: "ngc1491.jpg",
+      about: "Zwarta, jasna mgławica emisyjna w głębi Ramienia Perseusza, oświetlana przez gorącą gwiazdę typu O. Jej ostre krawędzie i „grzbiet” jonizacyjny pokazują, jak wiatr gwiazdowy ściera obłok molekularny.",
+      history: "Fotony opuściły mgławicę około 8670 r. p.n.e. – u progu holocenu, gdy klimat po młodszym dryasie gwałtownie się ocieplał, a pierwsze społeczności na Bliskim Wschodzie zaczynały uprawę zbóż.",
+      bestSeason: "winter", bestMonths: "XI–II", instrument: "Teleskop / Astrofotografia",
+      starHop: "W Perseuszu, na północny zachód od Algola.",
+      skyGear: "Kompaktowy cel wymagający powiększenia i cierpliwości."
+    },
+    {
+      id: "m13", ra: 16.69, dec: 36.46, shortLabel: "M13", catalog: "Messier 13 (NGC 6205)",
+      name: "Gromada Herkulesa", type: "Gromada kulista", constellation: "Gwiazdozbiór Herkulesa",
+      location: "Nasza Galaktyka (Droga Mleczna) • Halo Galaktyczne",
+      distanceLy: 22200, distanceLabel: "22 200 lat świetlnych", epochLabel: "ok. 20 170 r. p.n.e.", file: "m13.jpg",
+      about: "Jedna z najokazalszych gromad kulistych północnego nieba: ok. 145 lat świetlnych średnicy i kilkaset tysięcy starych gwiazd (ok. 12 mld lat). W jej jądrze gwiazdy są stłoczone setki razy gęściej niż w okolicach Słońca.",
+      history: "Fotony wyruszyły w drogę około 20 170 r. p.n.e. – u szczytu ostatniego zlodowacenia (LGM), gdy lądolód pokrywał północną Europę, a ludzie paleolitu tworzyli malowidła naskalne (m.in. w Lascaux).",
+      bestSeason: "summer", bestMonths: "V–VIII", instrument: "Lornetka / Teleskop",
+      starHop: "W „czworoboku” Herkulesa.",
+      skyGear: "W teleskopie 150–200 mm rozbija się na dziesiątki tysięcy gwiazd."
+    },
+    {
+      id: "droga_mleczna", ra: 17.76, dec: -29.0, shortLabel: "Droga Mleczna", catalog: "Centrum Drogi Mlecznej (Strzelec – Skorpion)",
+      name: "Pas Drogi Mlecznej nad horyzontem", type: "Dysk i zgrubienie centralne naszej Galaktyki", constellation: "Gwiazdozbiory Strzelca, Skorpiona i Wężownika",
+      location: "Nasza Galaktyka (Droga Mleczna) • Ramię Strzelca i Centrum Galaktyki",
+      distanceLy: 26000, distanceLabel: "do 26 000 lat świetlnych", epochLabel: "do ok. 24 000 r. p.n.e.", file: "droga_mleczna.jpg",
+      about: "Szerokokątny widok na dysk i zgrubienie centralne naszej galaktyki spiralnej z poprzeczką (ok. 100 tys. lat świetlnych średnicy). Ciemne pasma pyłu zasłaniają tu setki miliardów gwiazd oraz supermasywną czarną dziurę Sagittarius A*.",
+      history: "Najdalsze fotony z okolic centrum Galaktyki wyruszyły do ok. 24 000 r. p.n.e. – w środku górnego paleolitu, w epoce lodowcowej, gdy w Europie powstawały pierwsze figurki Wenus i schronienia z kości mamutów.",
+      bestSeason: "summer", bestMonths: "VI–VIII", instrument: "Gołym okiem / Astrofotografia",
+      starHop: "W letnie noce nad południowym horyzontem.",
+      skyGear: "Wyjedź z dala od łuny miejskiej i użyj obiektywu 14–24 mm."
+    },
+    {
+      id: "m31", ra: 0.71, dec: 41.27, shortLabel: "M31", catalog: "Messier 31 (M31, M32, M110)",
+      name: "Galaktyka Andromedy", type: "Galaktyka spiralna", constellation: "Gwiazdozbiór Andromedy",
+      location: "Poza naszą Galaktyką • Grupa Lokalna Galaktyk",
+      distanceLy: 2540000, distanceLabel: "2,54 mln lat świetlnych", epochLabel: "Plejstocen (2,54 mln lat temu)", file: "m31.jpg", hoverFile: "m31-ha.jpg",
+      about: "Największa galaktyka Grupy Lokalnej (ok. 150–220 tys. lat świetlnych średnicy, ok. bilion gwiazd) wraz z satelitami M32 i M110. Zbliża się do Drogi Mlecznej, a w paśmie H-alpha ujawnia pierścienie aktywnego gwiazdotwórstwa.",
+      history: "Fotony opuściły Andromedę w plejstocenie (2,54 mln lat temu) – w okresie wczesnych zmian klimatycznych i epok lodowcowych, gdy na afrykańskiej sawannie żyli pierwsi przedstawiciele rodzaju Homo.",
+      bestSeason: "autumn", bestMonths: "IX–XII", instrument: "Gołym okiem / Lornetka",
+      starHop: "Z kwadratu Pegaza wykonaj dwa „skoki” w stronę Kasjopei.",
+      skyGear: "Widać ją nawet gołym okiem jako wrzecionowatą poświatę."
+    },
+    {
+      id: "m33", ra: 1.56, dec: 30.66, shortLabel: "M33", catalog: "Messier 33 (NGC 598)",
+      name: "Galaktyka Trójkąta", type: "Galaktyka spiralna", constellation: "Gwiazdozbiór Trójkąta",
+      location: "Poza naszą Galaktyką • Grupa Lokalna Galaktyk",
+      distanceLy: 2730000, distanceLabel: "2,73 mln lat świetlnych", epochLabel: "Pliocen / Plejstocen (2,73 mln lat temu)", file: "m33.jpg",
+      about: "Trzecia co do wielkości galaktyka Grupy Lokalnej (ok. 60 tys. lat świetlnych średnicy), pozbawiona wyraźnego jądra i pełna jasnych obszarów H II (m.in. NGC 604). Dzięki niskiej jasności powierzchniowej jest świetnym testem ciemnego nieba.",
+      history: "Fotony wyruszyły w drogę 2,73 mln lat temu – na przełomie pliocenu i plejstocenu, gdy ochłodzenie klimatu sprzyjało rozwojowi otwartych sawann i ewolucji wczesnych homininów.",
+      bestSeason: "autumn", bestMonths: "IX–XII", instrument: "Lornetka / Astrofotografia",
+      starHop: "Na południowy zachód od Mirach (β And).",
+      skyGear: "Bardzo czuła na jasność tła – wymaga ciemnego nieba."
+    },
+    {
+      id: "m81", ra: 9.93, dec: 69.07, shortLabel: "M81 / M82", catalog: "Messier 81 i Messier 82",
+      name: "Galaktyka Bodego i Cygaro", type: "Para oddziałujących galaktyk", constellation: "Gwiazdozbiór Wielkiej Niedźwiedzicy",
+      location: "Poza naszą Galaktyką • Grupa Galaktyk M81",
+      distanceLy: 12000000, distanceLabel: "12 mln lat świetlnych", epochLabel: "Miocen (12 mln lat temu)", file: "m81.jpg",
+      about: "Słynna para oddziałujących galaktyk w Wielkiej Niedźwiedzicy: majestatyczna spirala M81 oraz nieregularna M82 („Cygaro”). Bliskie spotkanie grawitacyjne wywołało w M82 gwałtowny wybuch narodzin gwiazd.",
+      history: "Fotony wyruszyły w epoce miocenu (12 mln lat temu) – gdy na Ziemi dominowały lasy i sawanny, ukształtowały się główne łańcuchy górskie (m.in. Alpy i Himalaje), a żyły liczne gatunki małp człekokształtnych.",
+      bestSeason: "spring", bestMonths: "III–V", instrument: "Lornetka / Teleskop",
+      starHop: "Przedłuż przekątną Wozu Wielkiego o ok. 10°.",
+      skyGear: "W jednym polu widzenia zobaczysz M81 i M82."
+    },
+    {
+      id: "triplet", ra: 11.33, dec: 13.09, shortLabel: "Triplet Lwa", catalog: "M65, M66 i NGC 3628",
+      name: "Triplet Lwa", type: "Mała grupa galaktyk", constellation: "Gwiazdozbiór Lwa",
+      location: "Poza naszą Galaktyką • Grupa Galaktyk M66",
+      distanceLy: 35000000, distanceLabel: "35 mln lat świetlnych", epochLabel: "Oligocen / Eocen (35 mln lat temu)", file: "triplet_lwa.jpg",
+      about: "Trójka powiązanych grawitacyjnie galaktyk spiralnych w Lwie (M65, M66 i NGC 3628 – „Krawiec”). Ich wydłużone ramiona i zaburzenia pyłowe to ślad dawnych, wzajemnych oddziaływań pływowych.",
+      history: "Fotony opuściły Triplet Lwa około 35 mln lat temu – na przełomie eocenu i oligocenu, gdy globalne ochłodzenie zapoczątkowało zlodowacenie Antarktydy i przekształciło lasy w bardziej otwarte ekosystemy.",
+      bestSeason: "spring", bestMonths: "III–V", instrument: "Teleskop / Astrofotografia",
+      starHop: "W tylnej części Lwa.",
+      skyGear: "Klasyk wiosennego sezonu galaktycznego."
+    },
+    {
+      id: "markarian", ra: 12.45, dec: 13.1, shortLabel: "Łańcuch Markariana", catalog: "M84, M86, NGC 4435, NGC 4438 i in.",
+      name: "Łańcuch Markariana (Gromada w Pannie)", type: "Łańcuch galaktyk w gromadzie", constellation: "Gwiazdozbiór Panny",
+      location: "Poza naszą Galaktyką • Gromada Galaktyk w Pannie",
+      distanceLy: 55000000, distanceLabel: "55 mln lat świetlnych", epochLabel: "Eocen (55 mln lat temu)", file: "lancuch_markariana.jpg",
+      about: "Efektowny łuk galaktyk w sercu Gromady w Pannie (ponad tysiąc galaktyk związanych grawitacyjnie), obejmujący m.in. eliptyczne M84 i M86 oraz „Oczy” (NGC 4435/4438). To jeden z najpiękniejszych dowodów na wielkoskalową strukturę Wszechświata.",
+      history: "Fotony wyruszyły 55 mln lat temu – w eocenie, w jednym z najcieplejszych okresów kenozoiku (po PETM), gdy lasy tropikalne sięgały wysokich szerokości, a ssaki szybko zajmowały nisze po dinozaurach.",
+      bestSeason: "spring", bestMonths: "III–VI", instrument: "Teleskop / Astrofotografia",
+      starHop: "Między Denebola a Vindemiatrix.",
+      skyGear: "Przy dobrym seeingu w jednym kadrze naliczysz kilkanaście galaktyk."
+    }
+  ];
+
+  objects.sort((a, b) => a.distanceLy - b.distanceLy);
+
+  let currentIndex = 0;
+  const preloadedUrls = new Set();
+
+  const viewport = document.getElementById("timelineViewport");
+  const track = document.getElementById("timelineTrack");
+  const tlScrollLeft = document.getElementById("tlScrollLeft");
+  const tlScrollRight = document.getElementById("tlScrollRight");
+
+  const astroImage = document.getElementById("astroImage");
+  const imageFallback = document.getElementById("imageFallback");
+  const expectedFilename = document.getElementById("expectedFilename");
+
+  const objCatalog = document.getElementById("objCatalog");
+  const objName = document.getElementById("objName");
+  const objMeta = document.getElementById("objMeta");
+  const objLocation = document.getElementById("objLocation");
+  const objDistance = document.getElementById("objDistance");
+  const objEpoch = document.getElementById("objEpoch");
+  const objAbout = document.getElementById("objAbout");
+  const objHistory = document.getElementById("objHistory");
+  const prevBtn = document.getElementById("prevBtn");
+  const nextBtn = document.getElementById("nextBtn");
+
+  const lightbox = document.getElementById("lightbox");
+  const lightboxImg = document.getElementById("lightboxImg");
+  const fullscreenBtn = document.getElementById("fullscreenBtn");
+  const lightboxClose = document.getElementById("lightboxClose");
+
+  function preloadImage(url) {
+    if (!url || preloadedUrls.has(url)) return;
+    preloadedUrls.add(url);
+    const img = new Image();
+    img.decoding = "async";
+    img.src = url;
+  }
+
+  function preloadNeighbors(idx) {
+    const schedule = () => {
+      if (idx + 1 < objects.length) {
+        preloadImage(objects[idx + 1].file);
+        if (objects[idx + 1].hoverFile) preloadImage(objects[idx + 1].hoverFile);
+      }
+      if (idx - 1 >= 0) {
+        preloadImage(objects[idx - 1].file);
+        if (objects[idx - 1].hoverFile) preloadImage(objects[idx - 1].hoverFile);
+      }
+    };
+    if ("requestIdleCallback" in window) {
+      window.requestIdleCallback(schedule, { timeout: 1200 });
+    } else {
+      setTimeout(schedule, 150);
+    }
+  }
+
+  function updateTimelineArrows() {
+    const maxScroll = viewport.scrollWidth - viewport.clientWidth;
+    if (maxScroll <= 4) {
+      tlScrollLeft.disabled = true;
+      tlScrollRight.disabled = true;
+    } else {
+      tlScrollLeft.disabled = viewport.scrollLeft <= 4;
+      tlScrollRight.disabled = viewport.scrollLeft >= maxScroll - 4;
+    }
+  }
+
+  tlScrollLeft.addEventListener("click", () => viewport.scrollBy({ left: -360, behavior: "smooth" }));
+  tlScrollRight.addEventListener("click", () => viewport.scrollBy({ left: 360, behavior: "smooth" }));
+  viewport.addEventListener("scroll", updateTimelineArrows);
+  window.addEventListener("resize", updateTimelineArrows);
+
+  function computePositions(items) {
+    const logs = items.map(o => Math.log10(o.distanceLy));
+    const minLog = Math.min(...logs);
+    const maxLog = Math.max(...logs);
+    const minPercent = 3, maxPercent = 97, minGap = 4.6;
+    let raw = items.map(o => minPercent + (maxLog === minLog ? 0.5 : (Math.log10(o.distanceLy) - minLog) / (maxLog - minLog)) * (maxPercent - minPercent));
+    for (let i = 1; i < raw.length; i++) if (raw[i] - raw[i - 1] < minGap) raw[i] = raw[i - 1] + minGap;
+    if (raw[raw.length - 1] > maxPercent) {
+      raw[raw.length - 1] = maxPercent;
+      for (let i = raw.length - 2; i >= 0; i--) if (raw[i + 1] - raw[i] < minGap) raw[i] = Math.max(minPercent, raw[i + 1] - minGap);
+    }
+    return raw;
+  }
+
+  function buildTimeline() {
+    const positions = computePositions(objects);
+    const tierLastRightEdge = [-100, -100, -100];
+    objects.forEach((obj, idx) => {
+      const percent = positions[idx];
+      const labelLen = Math.max(obj.shortLabel.length, obj.distanceLabel.length);
+      const halfWidthPct = Math.max(3.4, labelLen * 0.36);
+      const leftEdge = percent - halfWidthPct;
+      const rightEdge = percent + halfWidthPct;
+      let chosenTier = 0;
+      for (let t = 0; t < 3; t++) {
+        if (leftEdge > tierLastRightEdge[t] + 1.0) { chosenTier = t; break; }
+        if (t === 2) chosenTier = tierLastRightEdge.indexOf(Math.min(...tierLastRightEdge));
+      }
+      tierLastRightEdge[chosenTier] = rightEdge;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "timeline-node" + (chosenTier > 0 ? ` tier-${chosenTier}` : "");
+      btn.style.left = percent + "%";
+      btn.dataset.index = idx;
+      btn.innerHTML = `
+        <span class="dot-wrap"><span class="dot"></span></span>
+        <span class="stem"></span>
+        <span class="label-box">
+          <span class="node-label">${obj.shortLabel}</span>
+          <span class="node-dist">${obj.distanceLabel}</span>
+        </span>
+      `;
+      btn.addEventListener("click", () => selectObject(idx));
+      track.appendChild(btn);
+    });
+    setTimeout(updateTimelineArrows, 50);
+  }
+
+  function formatObjectName(name) {
+    const match = name.match(/^(.*?)\s*(\([^)]+\))$/);
+    return match ? `${match[1]}<span class="name-sub">${match[2]}</span>` : name;
+  }
+
+
+
+  function selectObject(idx) {
+    currentIndex = idx;
+    const obj = objects[idx];
+    document.querySelectorAll(".timeline-node").forEach((node, i) => {
+      node.classList.toggle("active", i === idx);
+      if (i === idx) node.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+    });
+    objCatalog.textContent = obj.catalog;
+    objName.innerHTML = formatObjectName(obj.name);
+    objMeta.textContent = `${obj.type} • ${obj.constellation}`;
+    objLocation.textContent = obj.location;
+    objDistance.textContent = obj.distanceLabel;
+    objEpoch.textContent = obj.epochLabel;
+    objAbout.textContent = obj.about;
+    objHistory.textContent = obj.history;
+
+    prevBtn.disabled = idx === 0;
+    nextBtn.disabled = idx === objects.length - 1;
+    imageFallback.style.display = "none";
+    astroImage.style.display = "block";
+    astroImage.alt = `${obj.name} (${obj.catalog}) – fot. Rafał Piernikarczyk (astrobirds)`;
+    expectedFilename.textContent = obj.file;
+    preloadedUrls.add(obj.file);
+    astroImage.src = obj.file;
+
+    const stagePhotoStack = document.getElementById("stagePhotoStack");
+    const astroImageHover = document.getElementById("astroImageHover");
+    const hoverLayerBadge = document.getElementById("hoverLayerBadge");
+    if (obj.hoverFile) {
+      preloadImage(obj.hoverFile);
+      astroImageHover.src = obj.hoverFile;
+      astroImageHover.style.display = "block";
+      stagePhotoStack.classList.add("has-hover");
+      hoverLayerBadge.style.display = "block";
+      hoverLayerBadge.textContent = `Najedź, aby zobaczyć ${obj.shortLabel} (H-alpha)`;
+    } else {
+      astroImageHover.removeAttribute("src");
+      astroImageHover.style.display = "none";
+      stagePhotoStack.classList.remove("has-hover", "hover-active");
+      hoverLayerBadge.style.display = "none";
+    }
+
+    stelAutoCenter = true;
+    radarPreviewSeason = obj.bestSeason || "winter";
+    preloadNeighbors(idx);
+    updateSkyGuide();
+    updateScaleComparator();
+    applySeasonFilter();
+    setTimeout(updateTimelineArrows, 350);
+  }
+
+  function openLightbox() {
+    if (astroImage.style.display === "none") return;
+    const obj = objects[currentIndex];
+    const stagePhotoStack = document.getElementById("stagePhotoStack");
+    const isHoverActive = obj && obj.hoverFile && stagePhotoStack && stagePhotoStack.matches(":hover");
+    lightboxImg.src = isHoverActive ? obj.hoverFile : astroImage.src;
+    lightboxImg.alt = `Powiększenie: ${obj.name} – fot. Rafał Piernikarczyk (astrobirds)`;
+    lightbox.classList.add("open");
+  }
+
+  function closeLightbox() {
+    lightbox.classList.remove("open");
+  }
+
+  astroImage.addEventListener("click", openLightbox);
+  fullscreenBtn.addEventListener("click", openLightbox);
+  lightboxImg.addEventListener("click", (e) => e.stopPropagation());
+  lightbox.addEventListener("click", closeLightbox);
+  lightboxClose.addEventListener("click", closeLightbox);
+  astroImage.addEventListener("error", () => {
+    astroImage.style.display = "none";
+    imageFallback.style.display = "flex";
+  });
+  prevBtn.addEventListener("click", () => { if (currentIndex > 0) selectObject(currentIndex - 1); });
+  nextBtn.addEventListener("click", () => { if (currentIndex < objects.length - 1) selectObject(currentIndex + 1); });
+
+
+
+  // --- Audio & Web Audio synth fallback ---
+  const bgMusic = document.getElementById("bgMusic");
+  const musicToggleBtn = document.getElementById("musicToggleBtn");
+  const musicIcon = document.getElementById("musicIcon");
+  const musicLabel = document.getElementById("musicLabel");
+  let userMutedMusic = true;
+  let audioSourceFailed = false;
+  let synthCtx = null;
+  let synthGain = null;
+  let synthPlaying = false;
+
+  function startSynthDrone() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return false;
+      if (!synthCtx) {
+        synthCtx = new AudioCtx();
+        synthGain = synthCtx.createGain();
+        synthGain.gain.value = 0.0001;
+        const filter = synthCtx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.value = 420;
+        synthGain.connect(filter);
+        filter.connect(synthCtx.destination);
+        [55, 82.41, 110, 164.81].forEach((f, i) => {
+          const osc = synthCtx.createOscillator();
+          const subGain = synthCtx.createGain();
+          osc.type = i % 2 === 0 ? "sine" : "triangle";
+          osc.frequency.value = f;
+          subGain.gain.value = i === 0 ? 0.35 : 0.14;
+          osc.connect(subGain);
+          subGain.connect(synthGain);
+          osc.start();
+        });
+      }
+      if (synthCtx.state === "suspended") synthCtx.resume().catch(() => {});
+      const now = synthCtx.currentTime;
+      synthGain.gain.cancelScheduledValues(now);
+      synthGain.gain.setTargetAtTime(0.14, now, 0.35);
+      synthPlaying = true;
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function stopSynthDrone() {
+    if (!synthCtx || !synthGain || !synthPlaying) return;
+    try {
+      const now = synthCtx.currentTime;
+      synthGain.gain.cancelScheduledValues(now);
+      synthGain.gain.setTargetAtTime(0.0001, now, 0.15);
+    } catch (_) {}
+    synthPlaying = false;
+  }
+
+  function isAnyMusicPlaying() {
+    return (!bgMusic.paused && !bgMusic.muted) || synthPlaying;
+  }
+
+  function syncMusicUi() {
+    const isPlaying = isAnyMusicPlaying();
+    musicToggleBtn.classList.toggle("muted", !isPlaying);
+    musicToggleBtn.setAttribute("aria-pressed", String(isPlaying));
+    if (isPlaying) {
+      musicIcon.textContent = "🔊";
+      musicLabel.textContent = audioSourceFailed ? "Wyłącz muzykę (synth)" : "Wyłącz muzykę";
+    } else {
+      musicIcon.textContent = "🔇";
+      musicLabel.textContent = "Włącz muzykę";
+    }
+  }
+
+  async function tryPlayMusic(allowSynthFallback = true) {
+    bgMusic.muted = false;
+    bgMusic.volume = 0.45;
+    try {
+      await bgMusic.play();
+      audioSourceFailed = false;
+      userMutedMusic = false;
+      stopSynthDrone();
+      syncMusicUi();
+      return true;
+    } catch (_) {
+      if (allowSynthFallback && startSynthDrone()) {
+        userMutedMusic = false;
+        syncMusicUi();
+        return true;
+      }
+      syncMusicUi();
+      return false;
+    }
+  }
+
+  bgMusic.addEventListener("error", () => { audioSourceFailed = true; syncMusicUi(); });
+  bgMusic.addEventListener("play", () => { audioSourceFailed = false; syncMusicUi(); });
+  bgMusic.addEventListener("pause", syncMusicUi);
+
+  musicToggleBtn.addEventListener("click", async (e) => {
+    e.stopPropagation();
+    if (isAnyMusicPlaying()) {
+      userMutedMusic = true;
+      bgMusic.pause();
+      stopSynthDrone();
+      syncMusicUi();
+    } else {
+      await tryPlayMusic(true);
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeLightbox();
+    if (e.key === "ArrowLeft" && currentIndex > 0) selectObject(currentIndex - 1);
+    if (e.key === "ArrowRight" && currentIndex < objects.length - 1) selectObject(currentIndex + 1);
+    if (e.key === "m" || e.key === "M") musicToggleBtn.click();
+    if (e.key === "n" || e.key === "N") toggleNightMode();
+  });
+
+  // --- Starfield ---
+  const canvas = document.getElementById("starfield");
+  const ctx = canvas.getContext("2d");
+  let stars = [];
+
+  function initStars() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    stars = Array.from({ length: 140 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 1.4 + 0.3,
+      alpha: Math.random() * 0.7 + 0.2,
+      speed: Math.random() * 0.15 + 0.03
+    }));
+  }
+
+  function animateStars() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (const s of stars) {
+      s.x -= s.speed * (1 + currentIndex * 0.4);
+      if (s.x < 0) s.x = canvas.width;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(220, 232, 255, ${s.alpha})`;
+      ctx.fill();
+    }
+    requestAnimationFrame(animateStars);
+  }
+
+  // --- Astronomy / Sky guide ---
+  const seasonNamesPl = { spring: "Wiosna", summer: "Lato", autumn: "Jesień", winter: "Zima" };
+  const regionConfigs = {
+    biala_podlaska: { label: "Biała Podlaska", lat: 52.03, lon: 23.12 },
+    bialystok:      { label: "Białystok",      lat: 53.13, lon: 23.16 },
+    bielsko_biala:  { label: "Bielsko-Biała",  lat: 49.82, lon: 19.04 },
+    bydgoszcz:      { label: "Bydgoszcz",      lat: 53.12, lon: 18.01 },
+    czestochowa:    { label: "Częstochowa",    lat: 50.81, lon: 19.12 },
+    gdansk:         { label: "Gdańsk",         lat: 54.35, lon: 18.65 },
+    jelenia_gora:   { label: "Jelenia Góra",   lat: 50.90, lon: 15.73 },
+    kalisz:         { label: "Kalisz",         lat: 51.76, lon: 18.09 },
+    katowice:       { label: "Katowice",       lat: 50.26, lon: 19.02 },
+    klodzko:        { label: "Kłodzko",        lat: 50.44, lon: 16.65 },
+    koszalin:       { label: "Koszalin",       lat: 54.19, lon: 16.18 },
+    krakow:         { label: "Kraków",         lat: 50.06, lon: 19.94 },
+    lublin:         { label: "Lublin",         lat: 51.25, lon: 22.57 },
+    lodz:           { label: "Łódź",           lat: 51.76, lon: 19.46 },
+    olsztyn:        { label: "Olsztyn",        lat: 53.78, lon: 20.48 },
+    ostroleka:      { label: "Ostrołęka",      lat: 53.08, lon: 21.57 },
+    pila:           { label: "Piła",           lat: 53.15, lon: 16.74 },
+    poznan:         { label: "Poznań",         lat: 52.41, lon: 16.93 },
+    radom:          { label: "Radom",          lat: 51.40, lon: 21.15 },
+    rzeszow:        { label: "Rzeszów",        lat: 50.04, lon: 22.00 },
+    suwalki:        { label: "Suwałki",        lat: 54.11, lon: 22.93 },
+    szczecin:       { label: "Szczecin",       lat: 53.43, lon: 14.55 },
+    ustrzyki_gorne: { label: "Ustrzyki Górne", lat: 49.10, lon: 22.64 },
+    warszawa:       { label: "Warszawa",       lat: 52.23, lon: 21.01 },
+    wroclaw:        { label: "Wrocław",        lat: 51.11, lon: 17.04 },
+    zakopane:       { label: "Zakopane",       lat: 49.30, lon: 19.95 },
+    zielona_gora:   { label: "Zielona Góra",   lat: 51.94, lon: 15.51 }
+  };
+
+  const REGION_STORAGE_KEY = "kosmoczas_city_v1";
+  let activeRegion = null;
+
+  const seasonRefDates = {
+    spring: { utc: Date.UTC(2026, 3, 15, 19, 0, 0) },
+    summer: { utc: Date.UTC(2026, 6, 15, 19, 0, 0) },
+    autumn: { utc: Date.UTC(2026, 9, 15, 20, 0, 0) },
+    winter: { utc: Date.UTC(2026, 0, 15, 20, 0, 0) }
+  };
+
+  function calcAltAz(raHours, decDeg, utcMs, latDeg = 52.0, lonDeg = 19.5) {
+    const jd = utcMs / 86400000 + 2440587.5;
+    const d = jd - 2451545.0;
+    let gmst = (280.46061837 + 360.98564736629 * d) % 360;
+    if (gmst < 0) gmst += 360;
+    let lst = (gmst + lonDeg) % 360;
+    if (lst < 0) lst += 360;
+    let haDeg = (lst - raHours * 15 + 180) % 360 - 180;
+    if (haDeg < -180) haDeg += 360;
+    const ha = haDeg * Math.PI / 180, dec = decDeg * Math.PI / 180, lat = latDeg * Math.PI / 180;
+    const sinAlt = Math.sin(dec) * Math.sin(lat) + Math.cos(dec) * Math.cos(lat) * Math.cos(ha);
+    const alt = Math.asin(Math.max(-1, Math.min(1, sinAlt)));
+    const y = -Math.sin(ha) * Math.cos(dec);
+    const x = Math.cos(lat) * Math.sin(dec) - Math.sin(lat) * Math.cos(dec) * Math.cos(ha);
+    let azDeg = Math.atan2(y, x) * 180 / Math.PI;
+    if (azDeg < 0) azDeg += 360;
+    return { altDeg: alt * 180 / Math.PI, azDeg };
+  }
+
+  function calcSunAltAz(utcMs, latDeg = 52.0, lonDeg = 19.5) {
+    const jd = utcMs / 86400000 + 2440587.5;
+    const n = jd - 2451545.0;
+    const L = (280.460 + 0.9856474 * n) % 360;
+    const gRad = (((357.528 + 0.9856003 * n) % 360) * Math.PI) / 180;
+    const lambdaRad = ((L + 1.915 * Math.sin(gRad) + 0.020 * Math.sin(2 * gRad)) * Math.PI) / 180;
+    const obliqRad = ((23.439 - 0.0000004 * n) * Math.PI) / 180;
+    const dec = Math.asin(Math.max(-1, Math.min(1, Math.sin(obliqRad) * Math.sin(lambdaRad))));
+    const raRad = Math.atan2(Math.cos(obliqRad) * Math.sin(lambdaRad), Math.cos(lambdaRad));
+    const raHours = (((raRad * 180) / Math.PI) / 15 + 24) % 24;
+    return calcAltAz(raHours, (dec * 180) / Math.PI, utcMs, latDeg, lonDeg);
+  }
+
+  function getPolandOffsetHours(utcMs) {
+    try {
+      const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: "Europe/Warsaw",
+        timeZoneName: "shortOffset"
+      }).formatToParts(new Date(utcMs));
+      const tz = parts.find(p => p.type === "timeZoneName")?.value || "";
+      const m = tz.match(/GMT([+-])(\d{1,2})/);
+      if (m) return (m[1] === "-" ? -1 : 1) * Number(m[2]);
+    } catch (_) {}
+    return 1;
+  }
+
+  function formatLocalHmFromUtc(utcMs) {
+    const offsetHours = getPolandOffsetHours(utcMs);
+    const d = new Date(utcMs + offsetHours * 3600000);
+    return `${String(d.getUTCHours()).padStart(2, "0")}:${String(d.getUTCMinutes()).padStart(2, "0")}`;
+  }
+
+  function findSunCrossingUtc(dayStartUtc, latDeg, lonDeg, targetAltDeg, mode) {
+    const startHour = mode === "dusk" ? 15 : 0;
+    const endHour = mode === "dusk" ? 25 : 9;
+    const stepMs = 5 * 60 * 1000;
+    let prevUtc = dayStartUtc + startHour * 3600000;
+    let prevAlt = calcSunAltAz(prevUtc, latDeg, lonDeg).altDeg - targetAltDeg;
+    for (let t = prevUtc + stepMs; t <= dayStartUtc + endHour * 3600000; t += stepMs) {
+      const curAlt = calcSunAltAz(t, latDeg, lonDeg).altDeg - targetAltDeg;
+      const crossed = mode === "dusk" ? (prevAlt >= 0 && curAlt <= 0) : (prevAlt <= 0 && curAlt >= 0);
+      if (crossed) {
+        let lo = prevUtc, hi = t;
+        for (let i = 0; i < 10; i++) {
+          const mid = (lo + hi) * 0.5;
+          const midAlt = calcSunAltAz(mid, latDeg, lonDeg).altDeg - targetAltDeg;
+          if (mode === "dusk" ? midAlt > 0 : midAlt < 0) lo = mid; else hi = mid;
+        }
+        return (lo + hi) * 0.5;
+      }
+      prevUtc = t;
+      prevAlt = curAlt;
+    }
+    return null;
+  }
+
+  function getCurrentDateInfo() {
+    const now = new Date();
+    const offsetHours = getPolandOffsetHours(now.getTime());
+    const shifted = new Date(now.getTime() + offsetHours * 3600000);
+    const y = shifted.getUTCFullYear();
+    const m = shifted.getUTCMonth();
+    const d = shifted.getUTCDate();
+    return {
+      dayStartUtc: Date.UTC(y, m, d, 0, 0, 0),
+      label: `${String(d).padStart(2, "0")}.${String(m + 1).padStart(2, "0")}.${y}`
+    };
+  }
+
+  function formatDateLabelFromDayStart(dayStartUtc) {
+    const offsetHours = getPolandOffsetHours(dayStartUtc + 12 * 3600000);
+    const shifted = new Date(dayStartUtc + offsetHours * 3600000);
+    return `${String(shifted.getUTCDate()).padStart(2, "0")}.${String(shifted.getUTCMonth() + 1).padStart(2, "0")}.${shifted.getUTCFullYear()}`;
+  }
+
+  function calcAstroTwilight(latDeg, lonDeg) {
+    const { dayStartUtc, label: dateLabel } = getCurrentDateInfo();
+    const nowUtc = Date.now();
+    const prevDayStartUtc = dayStartUtc - 86400000;
+    const prevDuskStartUtc = findSunCrossingUtc(prevDayStartUtc, latDeg, lonDeg, -12, "dusk");
+    const prevDuskEndUtc = findSunCrossingUtc(prevDayStartUtc, latDeg, lonDeg, -18, "dusk");
+    const todayDawnStartUtc = findSunCrossingUtc(dayStartUtc, latDeg, lonDeg, -18, "dawn");
+    const todayDawnEndUtc = findSunCrossingUtc(dayStartUtc, latDeg, lonDeg, -12, "dawn");
+
+    const inPreviousNightWindow = Boolean(prevDuskStartUtc && todayDawnEndUtc && nowUtc >= prevDuskStartUtc && nowUtc <= todayDawnEndUtc);
+    let duskStartUtc, duskEndUtc, dawnStartUtc, dawnEndUtc, effectiveDateLabel = dateLabel;
+
+    if (inPreviousNightWindow) {
+      duskStartUtc = prevDuskStartUtc;
+      duskEndUtc = prevDuskEndUtc;
+      dawnStartUtc = todayDawnStartUtc;
+      dawnEndUtc = todayDawnEndUtc;
+      effectiveDateLabel = `${formatDateLabelFromDayStart(prevDayStartUtc)} / ${dateLabel}`;
+    } else {
+      duskStartUtc = findSunCrossingUtc(dayStartUtc, latDeg, lonDeg, -12, "dusk");
+      duskEndUtc = findSunCrossingUtc(dayStartUtc, latDeg, lonDeg, -18, "dusk");
+      dawnStartUtc = findSunCrossingUtc(dayStartUtc + 86400000, latDeg, lonDeg, -18, "dawn") || findSunCrossingUtc(dayStartUtc, latDeg, lonDeg, -18, "dawn");
+      dawnEndUtc = findSunCrossingUtc(dayStartUtc + 86400000, latDeg, lonDeg, -12, "dawn") || findSunCrossingUtc(dayStartUtc, latDeg, lonDeg, -12, "dawn");
+    }
+
+    if (!duskStartUtc || !dawnEndUtc) {
+      return { duskStr: "Brak (białe noce)", dawnStr: "Brak (białe noce)", windowStr: "Słońce nie schodzi poniżej −12°", dateLabel: effectiveDateLabel, duskStartUtc: null, dawnEndUtc: null };
+    }
+
+    const duskStr = duskEndUtc ? `${formatLocalHmFromUtc(duskStartUtc)}–${formatLocalHmFromUtc(duskEndUtc)}` : `${formatLocalHmFromUtc(duskStartUtc)} (brak −18°)`;
+    const dawnStr = dawnStartUtc ? `${formatLocalHmFromUtc(dawnStartUtc)}–${formatLocalHmFromUtc(dawnEndUtc)}` : `(brak −18°)–${formatLocalHmFromUtc(dawnEndUtc)}`;
+    const darkStart = duskEndUtc || duskStartUtc;
+    const darkEnd = dawnStartUtc || dawnEndUtc;
+    let durationMin = Math.round((darkEnd - darkStart) / 60000);
+    if (durationMin < 0) durationMin += 1440;
+    const h = Math.floor(durationMin / 60);
+    const m = durationMin % 60;
+    return {
+      duskStr,
+      dawnStr,
+      windowStr: (duskEndUtc && dawnStartUtc) ? `${h} h ${String(m).padStart(2, "0")} min pełnej nocy` : `${h} h ${String(m).padStart(2, "0")} min ciemnego okna`,
+      dateLabel: effectiveDateLabel,
+      duskStartUtc,
+      dawnEndUtc
+    };
+  }
+
+  function azToCompassPl(azDeg) {
+    const dirs = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
+    return dirs[Math.round(((azDeg % 360) + 360) % 360 / 22.5) % 16];
+  }
+
+  const radarDot = document.getElementById("radarDot");
+  const radarPulse = document.getElementById("radarPulse");
+  const skyGuideTitle = document.getElementById("skyGuideTitle");
+  const skySeasonNote = document.getElementById("skySeasonNote");
+  const skyHopText = document.getElementById("skyHopText");
+  const skyGearText = document.getElementById("skyGearText");
+  const seasonFilterStatus = document.getElementById("seasonFilterStatus");
+
+  let activeSeasonFilter = "all";
+  let radarPreviewSeason = "winter";
+  let activeSkyView = "radar";
+  let stelYawDeg = 180, stelPitchDeg = 60, stelFovDeg = 130;
+  let stelShowGrid = true, stelShowLabels = true, stelHitTargets = [];
+  let stelAutoCenter = true;
+
+  const bgStarsCatalog = [
+    [5.24, -8.2, 0.1], [6.75, -16.7, -1.4], [5.92, 7.4, 0.4], [5.42, 46.0, 0.1],
+    [3.39, 49.8, 1.8], [2.06, 23.5, 2.0], [18.62, 38.8, 0.0], [20.69, 45.3, 1.2],
+    [19.77, 8.9, 0.8], [14.26, 19.2, -0.05], [11.06, 61.7, 1.8], [11.02, 56.4, 2.4],
+    [12.26, 57.0, 2.4], [13.40, 54.9, 1.8], [1.65, 35.6, 2.1], [0.14, 29.1, 2.1],
+    [0.68, 56.5, 2.2], [0.94, 60.7, 2.5], [1.43, 60.2, 2.7], [1.91, 63.7, 3.4],
+    [16.49, 21.6, 2.8], [17.25, 14.4, 3.1], [7.65, 5.2, 0.4], [7.75, 28.0, 1.1]
+  ];
+
+  function projectStellarium(altDeg, azDeg, width, height) {
+    const yaw = stelYawDeg * Math.PI / 180, pitch = stelPitchDeg * Math.PI / 180;
+    const alt = altDeg * Math.PI / 180, az = azDeg * Math.PI / 180;
+    const vx = Math.cos(alt) * Math.sin(az), vy = Math.cos(alt) * Math.cos(az), vz = Math.sin(alt);
+    const fx = Math.cos(pitch) * Math.sin(yaw), fy = Math.cos(pitch) * Math.cos(yaw), fz = Math.sin(pitch);
+    const rx = Math.cos(yaw), ry = -Math.sin(yaw), rz = 0;
+    const ux = ry * fz - rz * fy, uy = rz * fx - rx * fz, uz = rx * fy - ry * fx;
+    const forwardDot = vx * fx + vy * fy + vz * fz;
+    if (forwardDot <= 0.02) return null;
+    const scale = (height * 0.5) / Math.tan((stelFovDeg * 0.5) * Math.PI / 180);
+    return { x: width * 0.5 + ((vx * rx + vy * ry + vz * rz) / forwardDot) * scale, y: height * 0.5 - ((vx * ux + vy * uy + vz * uz) / forwardDot) * scale };
+  }
+
+  function renderStellarium(utcMs, region) {
+    const stelCanvas = document.getElementById("stellariumCanvas");
+    const wrap = document.getElementById("stellariumWrap");
+    if (!stelCanvas || !wrap) return;
+    const sCtx = stelCanvas.getContext("2d");
+    if (!region) { sCtx.clearRect(0, 0, stelCanvas.width, stelCanvas.height); return; }
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = wrap.clientWidth || 460, h = wrap.clientHeight || 390;
+    if (stelCanvas.width !== Math.floor(w * dpr) || stelCanvas.height !== Math.floor(h * dpr)) {
+      stelCanvas.width = Math.floor(w * dpr); stelCanvas.height = Math.floor(h * dpr);
+    }
+    sCtx.save(); sCtx.scale(dpr, dpr); sCtx.clearRect(0, 0, w, h);
+    const skyGrad = sCtx.createLinearGradient(0, 0, 0, h);
+    skyGrad.addColorStop(0, "#040814"); skyGrad.addColorStop(0.68, "#0b1630"); skyGrad.addColorStop(1, "#182336");
+    sCtx.fillStyle = skyGrad; sCtx.fillRect(0, 0, w, h);
+
+    if (stelShowGrid) {
+      sCtx.strokeStyle = "rgba(110, 168, 254, 0.14)"; sCtx.lineWidth = 1;
+      for (let alt = 15; alt <= 75; alt += 15) {
+        sCtx.beginPath(); let started = false;
+        for (let az = 0; az <= 360; az += 6) {
+          const p = projectStellarium(alt, az, w, h);
+          if (!p) { started = false; continue; }
+          if (!started) { sCtx.moveTo(p.x, p.y); started = true; } else sCtx.lineTo(p.x, p.y);
+        }
+        sCtx.stroke();
+      }
+      for (let az = 0; az < 360; az += 30) {
+        sCtx.beginPath(); let started = false;
+        for (let alt = 0; alt <= 85; alt += 5) {
+          const p = projectStellarium(alt, az, w, h);
+          if (!p) { started = false; continue; }
+          if (!started) { sCtx.moveTo(p.x, p.y); started = true; } else sCtx.lineTo(p.x, p.y);
+        }
+        sCtx.stroke();
+      }
+    }
+
+    for (const [ra, dec, mag] of bgStarsCatalog) {
+      const pos = calcAltAz(ra, dec, utcMs, region.lat, region.lon);
+      if (pos.altDeg < 0) continue;
+      const p = projectStellarium(pos.altDeg, pos.azDeg, w, h);
+      if (!p) continue;
+      sCtx.fillStyle = "rgba(232, 240, 255, 0.85)";
+      sCtx.beginPath(); sCtx.arc(p.x, p.y, Math.max(1.0, 3.2 - mag * 0.45), 0, Math.PI * 2); sCtx.fill();
+    }
+
+    stelHitTargets = [];
+    objects.forEach((obj, idx) => {
+      const pos = calcAltAz(obj.ra, obj.dec, utcMs, region.lat, region.lon);
+      if (pos.altDeg < -2) return;
+      const p = projectStellarium(Math.max(0, pos.altDeg), pos.azDeg, w, h);
+      if (!p) return;
+      const isActive = idx === currentIndex;
+      stelHitTargets.push({ idx, x: p.x, y: p.y, r: isActive ? 14 : 9 });
+      if (isActive) {
+        sCtx.strokeStyle = "rgba(245, 194, 107, 0.85)"; sCtx.lineWidth = 1.6;
+        sCtx.beginPath(); sCtx.arc(p.x, p.y, 13, 0, Math.PI * 2); sCtx.stroke();
+      }
+      sCtx.fillStyle = isActive ? "#f5c26b" : "#64dfdf";
+      sCtx.beginPath(); sCtx.arc(p.x, p.y, isActive ? 5.5 : 3.2, 0, Math.PI * 2); sCtx.fill();
+      if (stelShowLabels && (isActive || stelFovDeg <= 90)) {
+        sCtx.font = isActive ? "700 11px sans-serif" : "600 10px sans-serif";
+        sCtx.fillStyle = isActive ? "#f5c26b" : "rgba(220, 234, 255, 0.82)";
+        sCtx.fillText(obj.shortLabel, p.x + 9, p.y + 4);
+      }
+    });
+
+    sCtx.strokeStyle = "rgba(245, 194, 107, 0.55)"; sCtx.lineWidth = 1.5; sCtx.beginPath();
+    let hStarted = false;
+    for (let az = 0; az <= 360; az += 4) {
+      const p = projectStellarium(0, az, w, h);
+      if (!p) { hStarted = false; continue; }
+      if (!hStarted) { sCtx.moveTo(p.x, p.y); hStarted = true; } else sCtx.lineTo(p.x, p.y);
+    }
+    sCtx.stroke();
+
+    const activeObj = objects[currentIndex];
+    const activePos = activeObj ? calcAltAz(activeObj.ra, activeObj.dec, utcMs, region.lat, region.lon) : null;
+    const activeAltText = activePos ? `${Math.round(activePos.altDeg)}°` : "—";
+
+    const cardinals = [
+      { az: 0, label: "Północ", color: "#64dfdf" }, { az: 90, label: "Wschód", color: "#9aa7c7" },
+      { az: 180, label: "Południe", color: "#f5c26b" }, { az: 270, label: "Zachód", color: "#9aa7c7" }
+    ];
+    sCtx.font = "700 12px sans-serif"; sCtx.textAlign = "center";
+    for (const c of cardinals) {
+      const p = projectStellarium(2, c.az, w, h);
+      if (!p) continue;
+      sCtx.fillStyle = c.color; sCtx.fillText(c.label, p.x, p.y - 4);
+    }
+    sCtx.textAlign = "left";
+    sCtx.fillStyle = "rgba(5, 8, 18, 0.72)"; sCtx.fillRect(0, h - 22, w, 22);
+    sCtx.fillStyle = "#9aa7c7"; sCtx.font = "11px sans-serif";
+    sCtx.fillText(`Kierunek: ${azToCompassPl(stelYawDeg)} (${Math.round(stelYawDeg)}°) · Wys. ${activeAltText}`, 10, h - 7);
+    sCtx.restore();
+  }
+
+  document.querySelectorAll(".sky-view-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeSkyView = btn.dataset.skyview;
+      document.querySelectorAll(".sky-view-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      document.getElementById("radarViewContainer").style.display = activeSkyView === "radar" ? "block" : "none";
+      document.getElementById("stellariumViewContainer").style.display = activeSkyView === "stellarium" ? "block" : "none";
+      if (activeSkyView === "stellarium") { stelAutoCenter = true; updateSkyGuide(); }
+    });
+  });
+
+  document.getElementById("toggleGridChip")?.addEventListener("click", (e) => { stelShowGrid = !stelShowGrid; e.currentTarget.classList.toggle("active", stelShowGrid); updateSkyGuide(); });
+  document.getElementById("toggleLabelsChip")?.addEventListener("click", (e) => { stelShowLabels = !stelShowLabels; e.currentTarget.classList.toggle("active", stelShowLabels); updateSkyGuide(); });
+  document.getElementById("centerObjChip")?.addEventListener("click", () => { stelAutoCenter = true; updateSkyGuide(); });
+
+  const stelWrap = document.getElementById("stellariumWrap");
+  if (stelWrap) {
+    let dragging = false, lastX = 0, lastY = 0, moved = false;
+    stelWrap.addEventListener("pointerdown", (e) => { dragging = true; moved = false; lastX = e.clientX; lastY = e.clientY; stelWrap.setPointerCapture(e.pointerId); });
+    stelWrap.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
+      lastX = e.clientX; lastY = e.clientY;
+      stelAutoCenter = false;
+      stelYawDeg = (stelYawDeg - dx * 0.28 + 360) % 360;
+      stelPitchDeg = Math.max(-5, Math.min(86, stelPitchDeg + dy * 0.25));
+      updateSkyGuide();
+    });
+    stelWrap.addEventListener("pointerup", (e) => {
+      dragging = false;
+      if (!moved) {
+        const rect = stelWrap.getBoundingClientRect();
+        const hit = stelHitTargets.find((t) => Math.hypot(t.x - (e.clientX - rect.left), t.y - (e.clientY - rect.top)) <= t.r + 4);
+        if (hit && hit.idx !== currentIndex) selectObject(hit.idx);
+      }
+    });
+    stelWrap.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      stelFovDeg = Math.max(45, Math.min(145, stelFovDeg + (e.deltaY > 0 ? 8 : -8)));
+      document.getElementById("stellariumFovLabel").textContent = `FOV ${stelFovDeg}°`;
+      updateSkyGuide();
+    }, { passive: false });
+  }
+
+  let currentTwilightStartUtc = null;
+  let sliderUserAdjusted = false;
+
+  function syncSliderToTwilight(tw) {
+    const slider = document.getElementById("radarHourSlider");
+    if (!slider) return;
+    if (tw && tw.duskStartUtc && tw.dawnEndUtc && tw.dawnEndUtc > tw.duskStartUtc) {
+      const durationMin = Math.round((tw.dawnEndUtc - tw.duskStartUtc) / 60000);
+      const prevStart = currentTwilightStartUtc;
+      const prevMax = Number(slider.max) || 0;
+      currentTwilightStartUtc = tw.duskStartUtc;
+      slider.min = "0"; slider.max = String(durationMin); slider.step = "1"; slider.disabled = false;
+      if (!sliderUserAdjusted || prevStart !== tw.duskStartUtc || prevMax !== durationMin) {
+        const nowUtc = Date.now();
+        slider.value = (nowUtc >= tw.duskStartUtc && nowUtc <= tw.dawnEndUtc)
+          ? String(Math.round((nowUtc - tw.duskStartUtc) / 60000))
+          : "0";
+      }
+    } else {
+      currentTwilightStartUtc = null; slider.min = "0"; slider.max = "0"; slider.value = "0"; slider.disabled = true;
+    }
+  }
+
+  function getSelectedUtcFromSlider(fallbackRefUtc) {
+    const slider = document.getElementById("radarHourSlider");
+    if (currentTwilightStartUtc && slider && !slider.disabled) {
+      return currentTwilightStartUtc + Number(slider.value || 0) * 60000;
+    }
+    return fallbackRefUtc;
+  }
+
+  function updateSkyGuide() {
+    const obj = objects[currentIndex];
+    const best = obj.bestSeason || "winter";
+    const rSeason = radarPreviewSeason || best;
+    const ref = seasonRefDates[rSeason] || seasonRefDates.winter;
+    const hasRegion = Boolean(activeRegion && regionConfigs[activeRegion]);
+    const region = hasRegion ? regionConfigs[activeRegion] : null;
+    const tw = hasRegion ? calcAstroTwilight(region.lat, region.lon) : null;
+    syncSliderToTwilight(tw);
+    const utcWithOffset = hasRegion ? getSelectedUtcFromSlider(ref.utc) : ref.utc;
+    const hourStr = hasRegion && tw && tw.duskStartUtc ? formatLocalHmFromUtc(utcWithOffset) : "—";
+    document.getElementById("radarHourLabel").textContent = hourStr;
+
+    document.getElementById("radarEmptyOverlay").style.display = hasRegion ? "none" : "flex";
+    document.getElementById("stellariumEmptyOverlay").style.display = hasRegion ? "none" : "flex";
+
+    skyHopText.textContent = obj.starHop || `Szukaj w gwiazdozbiorze: ${obj.constellation}.`;
+    const eyeAdaptSuffix = obj.omitEyeAdapt ? "" : " i ok. 15–20 min adaptacji wzroku";
+    const instrumentDescriptions = {
+      "Astrofotografia": "Obiekt przeznaczony głównie do astrofotografii. ",
+      "Gołym okiem / Lornetka": "Obiekt dobrze widoczny gołym okiem lub przez lornetkę. ",
+      "Lornetka / Teleskop": "Obiekt najlepiej obserwować przez lornetkę lub teleskop. ",
+      "Teleskop / Astrofotografia": "Obiekt najlepiej sprawdzi się w teleskopie lub w astrofotografii. ",
+      "Lornetka / Astrofotografia": "Obiekt najlepiej obserwować przez lornetkę lub w astrofotografii. ",
+      "Gołym okiem / Astrofotografia": "Obiekt dobrze widoczny gołym okiem oraz świetny cel do astrofotografii. "
+    };
+    const instrumentInfo = obj.instrument ? (instrumentDescriptions[obj.instrument] || "") : "";
+    skyGearText.textContent = instrumentInfo + (obj.skyGear || "Najlepiej z dala od miejskiego światła.") + ` Warunki: ciemne niebo z dala od łuny miejskiej, nów lub brak Księżyca, bezchmurna noc${eyeAdaptSuffix}.`;
+
+    const skySeasonNoteTitle = document.getElementById("skySeasonNoteTitle");
+    if (!hasRegion) {
+      skyGuideTitle.textContent = "Gdzie szukać na niebie";
+      radarDot.style.display = "none"; radarPulse.style.display = "none";
+      skySeasonNoteTitle.textContent = "Wybierz miejsce obserwacji";
+      skySeasonNote.textContent = "Kliknij „📍 Moja lokalizacja” lub wybierz miasto z listy powyżej, aby wyświetlić Radar / Kompas i Planetarium (3D).";
+      document.getElementById("obsTimeVal").textContent = "—";
+      document.getElementById("obsDirVal").textContent = "—";
+      document.getElementById("obsAltVal").textContent = "—";
+      document.getElementById("skyPosText")?.classList.remove("below");
+      document.getElementById("astroDuskText").textContent = "—";
+      document.getElementById("astroDawnText").textContent = "—";
+      document.getElementById("astroWindowText").textContent = "Wybierz miasto lub GPS";
+      document.getElementById("astroTwilightDateMeta").textContent = `${getCurrentDateInfo().label} (aktualna data)`;
+      document.getElementById("astroTwilightCityTag").textContent = "Wybierz miasto lub GPS";
+      renderStellarium(utcWithOffset, null);
+    } else {
+      radarDot.style.display = ""; radarPulse.style.display = "";
+      skyGuideTitle.textContent = "Gdzie szukać na niebie";
+      const { altDeg, azDeg } = calcAltAz(obj.ra, obj.dec, utcWithOffset, region.lat, region.lon);
+      const compassDir = azToCompassPl(azDeg);
+      const azRad = azDeg * Math.PI / 180;
+      const clampedAlt = Math.max(0, Math.min(90, altDeg));
+      const r = ((90 - clampedAlt) / 90) * 94;
+      const cx = 120 + r * Math.sin(azRad), cy = 120 - r * Math.cos(azRad);
+      const aboveHorizon = altDeg >= 0;
+
+      radarDot.setAttribute("cx", cx.toFixed(1)); radarDot.setAttribute("cy", cy.toFixed(1));
+      radarDot.setAttribute("fill", aboveHorizon ? "#f5c26b" : "#ff6b6b");
+      radarPulse.setAttribute("cx", cx.toFixed(1)); radarPulse.setAttribute("cy", cy.toFixed(1));
+      radarPulse.setAttribute("stroke", aboveHorizon ? "#f5c26b" : "#ff6b6b");
+
+      const altRounded = Math.round(altDeg), azRounded = Math.round(azDeg);
+      document.getElementById("obsTimeVal").textContent = hourStr;
+      document.getElementById("obsDirVal").textContent = `${compassDir}, azymut ${azRounded}°`;
+      document.getElementById("obsAltVal").textContent = aboveHorizon ? `${altRounded}° nad horyzontem` : `${altRounded}° (pod horyzontem)`;
+      document.getElementById("skyPosText")?.classList.toggle("below", !aboveHorizon);
+
+      const bestRef = seasonRefDates[best] || seasonRefDates.winter;
+      const bestCalc = calcAltAz(obj.ra, obj.dec, bestRef.utc, 52.0, 19.5);
+      const bestAltGen = Math.round(bestCalc.altDeg / 5) * 5;
+      const bestAzGen = Math.round(bestCalc.azDeg / 5) * 5;
+      const bestDirGen = azToCompassPl(bestCalc.azDeg);
+      const bestMonthsGen = obj.bestMonths || seasonNamesPl[best];
+      const bestAltMax = Math.round((90 - 52 + obj.dec) / 5) * 5;
+      const bestAltLow = Math.max(10, Math.min(bestAltGen, bestAltMax - 10));
+      const bestAltRange = bestAltMax <= 15 ? `nisko, ok. 5–${Math.max(10, bestAltMax)}°` : `ok. ${Math.min(bestAltLow, bestAltMax - 5)}–${Math.min(bestAltMax, 90)}°`;
+      const genHint = bestAltMax >= 0
+        ? `Szukaj w kierunku ${bestDirGen}, azymut ok. ${bestAzGen}°, wysokość ${bestAltRange} nad horyzontem.`
+        : `Najlepiej obserwować tuż nad horyzontem w kierunku ${bestDirGen}, azymut ok. ${bestAzGen}°.`;
+
+      skySeasonNoteTitle.textContent = "Najlepsza pora na obserwacje obiektu";
+      skySeasonNote.textContent = `${seasonNamesPl[best]} (${bestMonthsGen}). ${genHint}`;
+
+      document.getElementById("astroDuskText").textContent = tw.duskStr;
+      document.getElementById("astroDawnText").textContent = tw.dawnStr;
+      document.getElementById("astroWindowText").textContent = tw.windowStr;
+      document.getElementById("astroTwilightDateMeta").textContent = `${tw.dateLabel} (aktualna data)`;
+      document.getElementById("astroTwilightCityTag").textContent = region.label;
+
+      if (activeSkyView === "stellarium") {
+        if (stelAutoCenter) {
+          stelYawDeg = ((Math.round(azDeg) % 360) + 360) % 360;
+          stelPitchDeg = 60;
+        }
+        renderStellarium(utcWithOffset, region);
+      }
+    }
+
+    const citySelectEl = document.getElementById("citySelect");
+    if (citySelectEl) citySelectEl.value = (activeRegion && activeRegion !== "geo" && regionConfigs[activeRegion]) ? activeRegion : "";
+    document.getElementById("geoLocationBtn")?.classList.toggle("active", activeRegion === "geo");
+  }
+
+  document.getElementById("citySelect")?.addEventListener("change", (e) => {
+    const reg = e.target.value;
+    activeRegion = (reg && regionConfigs[reg]) ? reg : null;
+    sliderUserAdjusted = false;
+    const gs = document.getElementById("geoStatus");
+    if (gs) gs.textContent = "";
+    try {
+      if (activeRegion) localStorage.setItem(REGION_STORAGE_KEY, activeRegion);
+      else localStorage.removeItem(REGION_STORAGE_KEY);
+    } catch (_) {}
+    updateSkyGuide();
+  });
+
+  function formatCoords(lat, lon) {
+    return `${Math.abs(lat).toFixed(2)}°${lat >= 0 ? "N" : "S"}, ${Math.abs(lon).toFixed(2)}°${lon >= 0 ? "E" : "W"}`;
+  }
+
+  const geoLocationBtn = document.getElementById("geoLocationBtn");
+  const geoStatus = document.getElementById("geoStatus");
+
+  geoLocationBtn?.addEventListener("click", () => {
+    if (!navigator.geolocation) {
+      if (geoStatus) geoStatus.textContent = "Przeglądarka nie obsługuje geolokalizacji. Wybierz miasto z listy.";
+      return;
+    }
+    const isSecureGeoContext = window.isSecureContext || location.hostname === "localhost" || location.hostname === "127.0.0.1";
+    if (!isSecureGeoContext) {
+      if (geoStatus) geoStatus.textContent = "GPS wymaga HTTPS (lub localhost). Wybierz miasto z listy.";
+      return;
+    }
+    geoLocationBtn.disabled = true;
+    const origText = geoLocationBtn.textContent;
+    geoLocationBtn.textContent = "📍 Pobieram...";
+    if (geoStatus) geoStatus.textContent = "";
+
+    const handleGeoSuccess = (position) => {
+      const { latitude, longitude } = position.coords;
+      const coordsText = formatCoords(latitude, longitude);
+      regionConfigs.geo = { label: `Twoja lokalizacja (${coordsText})`, lat: latitude, lon: longitude };
+      activeRegion = "geo";
+      sliderUserAdjusted = false;
+      geoLocationBtn.disabled = false;
+      geoLocationBtn.textContent = origText;
+      updateSkyGuide();
+
+      fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(latitude)}&lon=${encodeURIComponent(longitude)}&accept-language=pl`)
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          const a = data?.address;
+          const placeName = a && (a.city || a.town || a.village || a.municipality || a.county || a.state);
+          if (placeName && activeRegion === "geo") {
+            regionConfigs.geo.label = placeName;
+            updateSkyGuide();
+          }
+        })
+        .catch(() => {});
+    };
+
+    const handleGeoFinalError = (err) => {
+      geoLocationBtn.disabled = false;
+      geoLocationBtn.textContent = origText;
+      let msg = "Nie udało się pobrać lokalizacji.";
+      if (err.code === err.PERMISSION_DENIED) msg = "Odmówiono dostępu do lokalizacji.";
+      else if (err.code === err.POSITION_UNAVAILABLE) msg = "Brak sygnału GPS.";
+      else if (err.code === err.TIMEOUT) msg = "Przekroczono czas oczekiwania na GPS.";
+      if (geoStatus) geoStatus.textContent = msg;
+    };
+
+    navigator.geolocation.getCurrentPosition(
+      handleGeoSuccess,
+      (err) => {
+        if (err.code === err.PERMISSION_DENIED) return handleGeoFinalError(err);
+        navigator.geolocation.getCurrentPosition(handleGeoSuccess, handleGeoFinalError, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+      },
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 }
+    );
+  });
+
+  document.getElementById("radarHourSlider")?.addEventListener("input", () => { sliderUserAdjusted = true; updateSkyGuide(); });
+
+  function applySeasonFilter() {
+    const nodes = document.querySelectorAll(".timeline-node");
+    let visibleCount = 0;
+    nodes.forEach((node) => {
+      const obj = objects[Number(node.dataset.index)];
+      const isBest = obj.bestSeason === activeSeasonFilter;
+      node.classList.toggle("best-season", activeSeasonFilter !== "all" && isBest);
+      if (activeSeasonFilter === "all" || isBest) { node.classList.remove("dimmed"); visibleCount++; }
+      else node.classList.add("dimmed");
+    });
+    seasonFilterStatus.textContent = activeSeasonFilter === "all"
+      ? `Wyświetlono wszystkie obiekty (${objects.length}) – kropki z obwódką po wyborze sezonu to najlepsze cele`
+      : `Sezon: ${seasonNamesPl[activeSeasonFilter]} – wyróżnione cele: ${visibleCount}`;
+  }
+
+  document.querySelectorAll(".season-pill").forEach((pill) => {
+    pill.addEventListener("click", () => {
+      activeSeasonFilter = pill.dataset.season;
+      document.querySelectorAll(".season-pill").forEach((p) => p.classList.toggle("active", p === pill));
+      if (activeSeasonFilter !== "all") radarPreviewSeason = activeSeasonFilter;
+      applySeasonFilter();
+      updateSkyGuide();
+    });
+  });
+
+  const stagePhotoStackEl = document.getElementById("stagePhotoStack");
+  const hoverLayerBadgeEl = document.getElementById("hoverLayerBadge");
+  if (stagePhotoStackEl && hoverLayerBadgeEl) {
+    stagePhotoStackEl.addEventListener("pointerenter", () => {
+      const obj = objects[currentIndex];
+      if (obj?.hoverFile) hoverLayerBadgeEl.textContent = `${obj.shortLabel} (H-alpha)`;
+    });
+    stagePhotoStackEl.addEventListener("pointerleave", () => {
+      const obj = objects[currentIndex];
+      if (obj?.hoverFile) hoverLayerBadgeEl.textContent = `Najedź, aby zobaczyć ${obj.shortLabel} (H-alpha)`;
+    });
+  }
+
+  const nightModeBtn = document.getElementById("nightModeBtn");
+  function toggleNightMode() {
+    const active = document.body.classList.toggle("night-mode");
+    nightModeBtn.classList.toggle("active", active);
+    nightModeBtn.setAttribute("aria-pressed", String(active));
+  }
+  nightModeBtn.addEventListener("click", toggleNightMode);
+
+  window.addEventListener("resize", () => {
+    initStars();
+    if (activeSkyView === "stellarium") updateSkyGuide();
+  });
+
+  (function applyFaviconFallback() {
+    try {
+      const c = document.createElement("canvas");
+      c.width = 64; c.height = 64;
+      const g = c.getContext("2d");
+      if (!g) return;
+      g.fillStyle = "#060912";
+      g.beginPath(); g.roundRect(0, 0, 64, 64, 16); g.fill();
+      g.strokeStyle = "rgba(255,255,255,0.75)"; g.lineWidth = 2;
+      g.beginPath(); g.arc(32, 32, 22, 0, Math.PI * 2); g.stroke();
+      g.fillStyle = "#ffffff";
+      g.beginPath();
+      g.moveTo(32, 10); g.lineTo(36.8, 27.2); g.lineTo(54, 32); g.lineTo(36.8, 36.8);
+      g.lineTo(32, 54); g.lineTo(27.2, 36.8); g.lineTo(10, 32); g.lineTo(27.2, 27.2);
+      g.closePath(); g.fill();
+      const dataUrl = c.toDataURL("image/png");
+      document.querySelectorAll("link[rel~='icon']").forEach((l) => { l.type = "image/png"; l.href = dataUrl; });
+    } catch (_) {}
+  })();
+
+  try {
+    const savedCity = localStorage.getItem(REGION_STORAGE_KEY);
+    if (savedCity && regionConfigs[savedCity]) activeRegion = savedCity;
+  } catch (_) {}
+
+  initStars();
+  animateStars();
+
+  // --- Scale comparator (Sun shrunk to everyday object) ---
+  const SUN_DIAMETER_KM = 1392700;
+  const EARTH_DIAMETER_KM = 12742;
+  const AU_KM = 149597870.7;
+  const LY_KM = 9.4607304725808e12;
+
+  const sunScalePresets = {
+    orange:     { sunMeters: 0.08,  label: "pomarańcza (8 cm)" },
+    sand:       { sunMeters: 0.0005, label: "ziarnko piasku (0,5 mm)" },
+    basketball: { sunMeters: 0.24,  label: "piłka (24 cm)" }
+  };
+  let activeSunScale = "sand";
+
+  function formatScaledSize(meters) {
+    if (!Number.isFinite(meters) || meters <= 0) return "—";
+    const mm = meters * 1000;
+    if (mm < 0.01) return `${mm.toFixed(4).replace(".", ",")} mm (drobny pyłek)`;
+    if (mm < 0.1) return `${mm.toFixed(3).replace(".", ",")} mm (pyłek)`;
+    if (mm < 1) return `${mm.toFixed(2).replace(".", ",")} mm (główka szpilki)`;
+    if (mm < 10) return `${mm.toFixed(1).replace(".", ",")} mm (ziarnko pieprzu)`;
+    if (meters < 1) return `${(meters * 100).toFixed(1).replace(".", ",")} cm`;
+    if (meters < 1000) return `${meters.toFixed(1).replace(".", ",")} m`;
+    if (meters < 1e6) return `${(meters / 1000).toFixed(2).replace(".", ",")} km`;
+    if (meters < 1e9) return `${(meters / 1e6).toFixed(2).replace(".", ",")} mln km`;
+    return `${(meters / 1e9).toFixed(2).replace(".", ",")} mld km`;
+  }
+
+  function formatScaledDistance(meters) {
+    if (!Number.isFinite(meters) || meters <= 0) return "—";
+    const km = meters / 1000;
+    if (km < 1) {
+      if (meters < 1) {
+        const cm = meters * 100;
+        const formatted = cm < 1 ? cm.toFixed(2) : cm.toFixed(1);
+        return `${formatted.replace(".", ",")} cm`;
+      }
+      return `${meters.toFixed(2).replace(".", ",")} m`;
+    }
+    if (km < 10000) return `${km.toFixed(1).replace(".", ",")} km`;
+    if (km < 1e6) return `${(km / 1000).toFixed(1).replace(".", ",")} tys. km`;
+    if (km < 1e9) return `${(km / 1e6).toFixed(2).replace(".", ",")} mln km`;
+    if (km < 1e10) return `${(km / 1e9).toFixed(2).replace(".", ",")} mld km`;
+    if (km < 1e13) return `${(km / 1e9).toFixed(2).replace(".", ",")} mld km`;
+    const au = km / AU_KM;
+    if (au < 1e6) return `${au.toFixed(1).replace(".", ",")} AU (${(km / 1e9).toFixed(2).replace(".", ",")} mld km)`;
+    const lyInScale = meters / LY_KM;
+    if (lyInScale < 1e12) return `${(km / 1e12).toFixed(2).replace(".", ",")} bln km`;
+    const exp = Math.floor(Math.log10(km));
+    const mant = (km / Math.pow(10, exp)).toFixed(2).replace(".", ",");
+    return `${mant} × 10^${exp} km`;
+  }
+
+  function updateScaleComparator() {
+    const obj = objects[currentIndex];
+    const preset = sunScalePresets[activeSunScale] || sunScalePresets.orange;
+    const factor = preset.sunMeters / SUN_DIAMETER_KM; // meters per real km
+    const earthDiamM = EARTH_DIAMETER_KM * factor;
+    const auDistM = AU_KM * factor;
+    const objDistM = (obj ? obj.distanceLy : 0) * LY_KM * factor;
+
+    const earthEl = document.getElementById("scaleEarthSize");
+    const auEl = document.getElementById("scaleAuDist");
+    const objLblEl = document.getElementById("scaleObjLabel");
+    const objDistEl = document.getElementById("scaleObjDist");
+    if (earthEl) earthEl.textContent = formatScaledSize(earthDiamM);
+    if (auEl) auEl.textContent = formatScaledDistance(auDistM);
+    if (objLblEl) objLblEl.textContent = "Dystans do obiektu:";
+    if (objDistEl) objDistEl.textContent = formatScaledDistance(objDistM);
+  }
+
+  document.querySelectorAll(".scale-pill").forEach((pill) => {
+    pill.addEventListener("click", () => {
+      activeSunScale = pill.dataset.sunScale || "orange";
+      document.querySelectorAll(".scale-pill").forEach((p) => p.classList.toggle("active", p === pill));
+      updateScaleComparator();
+    });
+  });
+
+  buildTimeline();
+  selectObject(0);
+  syncMusicUi();
+</script>
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js?v=7", { updateViaCache: "none" }).catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>
